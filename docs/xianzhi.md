@@ -166,6 +166,36 @@ npm run clean && npm run build
 
 图片对不上 id 的文件会被列出来，可以分批导入；未覆盖的书目会用 `build_seed_data.py` 生成的 SVG 占位图兜底。
 
+## 4.2 资讯同步与 SEO
+
+资讯（`source/_data/xianzhi/articles.json`）由源站整站抓取，共 1641 篇（县志公告 360 篇、县志新闻 1281 篇），正文图片下载到 `source/images/article/`。
+
+```bash
+python3 tools/scrape_articles.py --workers 8   # 抓取/增量更新，已抓过的跳过
+python3 tools/build_articles.py                # 清洗正文、生成摘要与关键词
+npm run clean && npm run build
+```
+
+`build_articles.py` 的三条规则：
+
+1. **摘要**只取正文自己的句子，遇到「联系客服 / 每部 X 元」这类促销行会跳过，不掺站点关键词。
+2. **关键词**用 jieba 对「标题 + 正文」抽词，过滤通用词与动词（召开、举办、编纂……），并且只保留正文里真实出现过的词——页面上没有的字不会出现在 `meta keywords` 里。
+3. **配图**把正文图片下载到本地并改写为相对路径，首图同时作为 `og:image` 和结构化数据的 image。
+
+SEO 相关产物一览（都由 `scripts/xianzhi_generator.js` 生成）：
+
+| 项目 | 位置 | 说明 |
+| --- | --- | --- |
+| 唯一 title | 每页 `<title>` | 格式：`内容_细分_站名`，书名超 26 字截断 |
+| description | 每页 | 书目按著录字段拼；文章取正文首句；栏目带真实条数 |
+| keywords | 每页 | 书目取书名/省份/出版社；文章取正文词；不堆砌站外词 |
+| canonical | 每页 | `site.json` 的 `canonical` + 页面路径 |
+| rel prev/next | 分页 | 帮助爬虫理解列表分页 |
+| Open Graph / Twitter | 每页 | 分享卡片，含 `og:image` |
+| JSON-LD | 每页 | WebSite+SearchAction、BreadcrumbList、Book+Offer、Article、CollectionPage |
+| robots.txt | `/robots.txt` | 屏蔽 `/search/`，声明 sitemap |
+| sitemap.xml | `/sitemap.xml` | 2927 条，书目/文章带 `lastmod` |
+
 ## 5. 采集脚本（可选）
 
 `tools/fetch_covers.py` 按 id 抓取封面原图（先按 raw 数据里的 `source_thumb` 推原图地址，失败再解析详情页），`tools/import_covers.py` 统一尺寸并回写数据。
@@ -183,7 +213,9 @@ python3 tools/build_seed_data.py
 python3 tools/import_covers.py --src ~/covers
 ```
 
-当前仓库内的数据：34 个分类、998 部书目（其中 91 部带完整著录字段：作者/册卷/大小/清晰度等），13 篇示例资讯。
+当前仓库内的数据：34 个分类、998 部书目（其中 91 部带完整著录字段：作者/册卷/大小/清晰度等），1641 篇资讯。
+
+> 书目目前是每个分类前 3 页（每页 10 条）的样本。源站分类总量远大于此（如河北 594 部、安徽 726 部），要全量需要把 `--pages` 调大后重跑，注意封面与页面体积会线性增长，建议先把图片放到对象存储。
 
 ## 6. 部署
 
@@ -191,7 +223,8 @@ python3 tools/import_covers.py --src ~/covers
 - **EdgeOne Pages / Vercel / Netlify**：构建命令 `npm run build`，输出目录 `public`。
 - **对象存储 + CDN**：`public/` 整目录上传即可，注意把 404 指向 `404.html`。
 - 上线前把 `_config.yml` 的 `url`、`site.json` 的 `beian` / `address` 改成真实信息，并替换 `logo.svg`、幻灯片。
-- 站点体积参考：`public/` 约 52MB（其中封面成品 26MB，含缩略图），首页 21 个请求约 120KB，分类页 24 个请求约 190KB，详情页 5 个请求约 41KB。
+- 站点体积参考：`public/` 约 111MB（书目封面 26MB + 缩略图 3.5MB + 资讯配图 10.6MB + 5159 个页面），首页 21 个请求约 103KB，书目详情 5 个请求约 45KB，文章详情 5 个请求约 43KB。
+- 部署注意：静态资源建议 `Cache-Control: public, max-age=31536000, immutable`，HTML 用 `max-age=300` 之类的短缓存；务必开启 gzip/brotli，否则 20KB 的 CSS 与上万字的文章正文都是原样传输。
 - 静态资源建议开长缓存（CSS/JS/图片 `Cache-Control: public, max-age=31536000, immutable`，HTML 短缓存）；首页只有 24 个请求、约 70KB，瓶颈通常在建站平台的响应时间，而不在页面体积。
 
 ## 7. 与原站的差异（必读）
