@@ -134,25 +134,41 @@ npm run clean && npm run build     # 输出到 public/
 npm run server                     # 本地预览 http://localhost:4000
 ```
 
-### 4.1 接入自己的封面图
+### 4.1 封面图
 
-仓库里 998 张封面是 `tools/build_seed_data.py` 按书名生成的 SVG 占位图（每张 1.4KB）。换成真实封面只需一条命令：
+仓库内 998 张封面已经是从源站抓取的**原图**（`tools/fetch_covers.py`），并统一处理成两个尺寸：
+
+| 用途 | 路径 | 规格 |
+| --- | --- | --- |
+| 详情页 | `source/images/cover/<id>.jpg` | 长边 ≤ 420px，JPEG q78，约 25KB |
+| 列表/检索缩略图 | `source/images/cover/thumb/<id>.jpg` | 140×140 白底正方，约 7KB |
+
+原图缓存在 `covers_raw/`（已 gitignore，不进仓库也不发布），需要重新生成成品时：
+
+```bash
+python3 tools/fetch_covers.py --workers 8        # 抓取/补齐原图，已存在自动跳过
+python3 tools/import_covers.py --src covers_raw --size 420 --quality 78 --thumb 140
+```
+
+换成自己的图源也一样：
 
 ```bash
 # 1) 把图片放进任意目录，文件名以书目 id 开头：1769.jpg、1769_唐县志.jpg、1769-cover.png 都行
 #    书籍 id 就是详情页地址里的数字：/product/1769/ → 1769
-# 2) 转换 + 生成缩略图 + 回写 products.json
+# 2) 转换 + 生成缩略图 + 回写 products.json（--keep-svg 可保留占位图）
 python3 tools/import_covers.py --src ~/covers
-# 可选参数：--size 700（详情页长边）--thumb 180（列表缩略图宽）--quality 80
+# 可选参数：--size 420（详情页长边）--thumb 140（列表缩略图边长）--quality 78
 # 3) 重新构建
 npm run clean && npm run build
 ```
 
 脚本会输出 `source/images/cover/<id>.jpg`（详情页用）和 `source/images/cover/thumb/<id>.jpg`（列表用，避免列表页加载大图），并把 `products.json` 的 `cover` / `thumb` 字段指过去；文件名对不上 id 的会被列出来。
 
-没有图片的书目会继续用占位图，可以分批导入。封面扫描件、设计稿等素材请自备并确认授权——仓库的采集脚本只取书目著录字段，不下载第三方站点的图片。
+图片对不上 id 的文件会被列出来，可以分批导入；未覆盖的书目会用 `build_seed_data.py` 生成的 SVG 占位图兜底。
 
 ## 5. 采集脚本（可选）
+
+`tools/fetch_covers.py` 按 id 抓取封面原图（先按 raw 数据里的 `source_thumb` 推原图地址，失败再解析详情页），`tools/import_covers.py` 统一尺寸并回写数据。
 
 `tools/scrape_catalog.py` 只采集**书目著录字段**（书名、作者、编纂单位、版本、出版时间、册卷、文件大小、清晰度、完整性），用于把目录一次性铺满；不采集介绍正文、不下载封面图片。
 
@@ -174,13 +190,14 @@ python3 tools/import_covers.py --src ~/covers
 - **GitHub Pages**：`npm run build` 后把 `public/` 推到 `gh-pages` 分支；或在仓库 Settings → Pages 里选 Actions 自行加工作流。404 需要 `404.html`（已生成）。
 - **EdgeOne Pages / Vercel / Netlify**：构建命令 `npm run build`，输出目录 `public`。
 - **对象存储 + CDN**：`public/` 整目录上传即可，注意把 404 指向 `404.html`。
-- 上线前把 `_config.yml` 的 `url`、`site.json` 的 `beian` / `address` 改成真实信息，并替换 `logo.svg`、幻灯片与封面。
+- 上线前把 `_config.yml` 的 `url`、`site.json` 的 `beian` / `address` 改成真实信息，并替换 `logo.svg`、幻灯片。
+- 站点体积参考：`public/` 约 52MB（其中封面成品 26MB，含缩略图），首页 21 个请求约 120KB，分类页 24 个请求约 190KB，详情页 5 个请求约 41KB。
 - 静态资源建议开长缓存（CSS/JS/图片 `Cache-Control: public, max-age=31536000, immutable`，HTML 短缓存）；首页只有 24 个请求、约 70KB，瓶颈通常在建站平台的响应时间，而不在页面体积。
 
 ## 7. 与原站的差异（必读）
 
 1. **地址形式**：PHP 的 `?id=` 参数改为目录式静态地址，见第 1 节对照表；如需保留旧链接，可在托管侧加 301 规则。
-2. **目录数据**：只采用了事实性著录字段（书名、卷数、纂修者、版本、出版年、价格、分类）。原站的介绍文案、封面扫描件属于原站内容，未复制；详情页正文为本站模板文案，封面默认为程序生成的占位图，可用 `tools/import_covers.py` 换成自己的图（见 4.1）。
+2. **目录数据与封面**：著录字段（书名、卷数、纂修者、版本、出版年、价格、分类）与封面原图均取自本站作者自己的源站（由站点所有者确认并授权复用），封面经 `import_covers.py` 压缩为 420px 成品 + 140px 缩略图；原站的产品介绍正文未搬运，详情页正文是本站模板文案。
 3. **资讯**：文章为示例稿件（原创撰写），结构与栏目对齐原站，正文需替换为运营方自己的内容。
 4. **手机版**：原站是 `/m` 独立模板，这里改为全站响应式；`手机版` 链接指向首页。
 5. **统计/推广代码**：原站的 CNZZ、百度推送等第三方代码未迁入，如需统计请自行加。

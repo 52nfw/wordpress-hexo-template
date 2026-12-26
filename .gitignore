@@ -8,3 +8,6 @@ public/
 _multiconfig.yml
 source/_posts/*.md
 .edgeone
+
+# 封面原图（导入后由 import_covers.py 生成成品，不入库）
+covers_raw/

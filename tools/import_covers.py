@@ -45,8 +45,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", required=True, help="封面图所在文件夹")
     ap.add_argument("--size", type=int, default=600, help="详情页封面长边像素，默认 600")
-    ap.add_argument("--thumb", type=int, default=180, help="列表缩略图宽度，默认 180")
+    ap.add_argument("--thumb", type=int, default=140, help="列表缩略图正方形边长，默认 140（原站为 135）")
     ap.add_argument("--quality", type=int, default=82, help="JPEG 质量，默认 82")
+    ap.add_argument("--keep-svg", action="store_true", help="保留被替换掉的 <id>.svg 占位图")
     args = ap.parse_args()
 
     os.makedirs(COVER_DIR, exist_ok=True)
@@ -84,9 +85,13 @@ def main():
         cover_path = os.path.join(COVER_DIR, f"{pid}.jpg")
         cover.save(cover_path, "JPEG", quality=args.quality, optimize=True, progressive=True)
 
+        # 正方形白底画布：书封面等比缩放后居中，与原站 135x135 缩略图观感一致
+        box = args.thumb
         thumb = im.copy()
-        ratio = args.thumb / im.width
-        thumb = thumb.resize((args.thumb, max(1, int(im.height * ratio))), Image.LANCZOS)
+        thumb.thumbnail((box, box), Image.LANCZOS)
+        canvas = Image.new("RGB", (box, box), (255, 255, 255))
+        canvas.paste(thumb, ((box - thumb.width) // 2, (box - thumb.height) // 2))
+        thumb = canvas
         thumb_path = os.path.join(THUMB_DIR, f"{pid}.jpg")
         thumb.save(thumb_path, "JPEG", quality=args.quality, optimize=True, progressive=True)
 
@@ -96,6 +101,15 @@ def main():
 
     with open(DATA, "w", encoding="utf-8") as f:
         json.dump(products, f, ensure_ascii=False, indent=1)
+
+    removed = 0
+    if not args.keep_svg:
+        for pid in matched:
+            svg = os.path.join(COVER_DIR, f"{pid}.svg")
+            if os.path.exists(svg):
+                os.remove(svg)
+                removed += 1
+        print(f"清理占位图 {removed} 个")
 
     print(f"导入 {len(matched)} 张，跳过 {len(skipped)} 个文件")
     if skipped:

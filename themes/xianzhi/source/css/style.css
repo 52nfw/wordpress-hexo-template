@@ -152,16 +152,21 @@ a:hover { text-decoration: underline; color: #c70d0e; }
 .noticeBar .marquee { height: 42px; overflow: hidden; white-space: nowrap; }
 .noticeBar .marquee span {
   display: inline-block;
-  padding-left: 100%;
   line-height: 42px;
   vertical-align: top;
   font-size: 15px;
   color: #8ec200;
   font-family: "Microsoft YaHei", sans-serif;
-  animation: marquee 42s linear infinite;
+  will-change: transform;
+  animation: marquee 46s linear 4s infinite;
 }
 .noticeBar:hover .marquee span { animation-play-state: paused; }
-@keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+/* 开场先静止 4 秒让人看清，再整体左移；移出后回到起点重播 */
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  4% { transform: translateX(0); }
+  100% { transform: translateX(-100%); }
+}
 
 /* ---------- 幻灯片 ---------- */
 .slideShow { position: relative; margin: 0 auto 10px; overflow: hidden; background: #e9e9e9; }
@@ -244,7 +249,7 @@ a:hover { text-decoration: underline; color: #c70d0e; }
   background: #fff;
   overflow: hidden;
 }
-.recommendProduct .img img { width: 135px; height: 135px; object-fit: cover; object-position: 50% 18%; background: #faf8f2; }
+.recommendProduct .img img { width: 135px; height: 135px; object-fit: contain; background: #fff; }
 .recommendProduct .name { height: 34px; overflow: hidden; line-height: 17px; }
 .recommendProduct .name a { color: #333; }
 .recommendProduct .price { padding-top: 2px; }
@@ -332,7 +337,7 @@ a:hover { text-decoration: underline; color: #c70d0e; }
 .productList dl.last { margin-right: 0; }
 .productList dt { float: left; width: 160px; }
 .productList dt a { display: block; width: 135px; height: 135px; border: 1px solid #eee; overflow: hidden; background: #fff; }
-.productList dt img { width: 133px; height: 133px; object-fit: cover; object-position: 50% 18%; background: #faf8f2; }
+.productList dt img { width: 133px; height: 133px; object-fit: contain; background: #fff; }
 .productList dd { float: left; width: 195px; padding: 8px 0 0 15px; }
 .productList .name { height: 36px; overflow: hidden; line-height: 18px; }
 .productList .name a { color: #333; font-weight: bold; }
@@ -476,7 +481,7 @@ a:hover { text-decoration: underline; color: #c70d0e; }
 #searchForm .searchBox .keyword { width: 372px; height: 26px; }
 #searchResult li { padding: 12px 0; border-bottom: 1px dotted #d1d1d1; overflow: hidden; }
 #searchResult .thumb { float: left; width: 60px; height: 60px; margin-right: 12px; border: 1px solid #eee; background: #fff; }
-#searchResult .thumb img { width: 58px; height: 58px; object-fit: cover; object-position: 50% 18%; background: #faf8f2; }
+#searchResult .thumb img { width: 58px; height: 58px; object-fit: contain; background: #fff; }
 #searchResult .name { font-size: 14px; font-weight: bold; line-height: 24px; }
 #searchResult .meta { color: #999; }
 #searchResult .empty { padding: 30px 0; color: #999; }
