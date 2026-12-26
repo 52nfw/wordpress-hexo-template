@@ -336,6 +336,7 @@ hexo.extend.generator.register('xianzhi', function (locals) {
       p: p.province,
       v: p.meta && p.meta['出版时间'] ? p.meta['出版时间'] : '',
       c: p.cover,
+      t: p.thumb || p.cover,
       u: `/product/${p.id}/`
     })),
     articles: articles.map((a) => ({ id: a.id, t: a.title, d: a.date, u: `/article/${a.id}/` }))
