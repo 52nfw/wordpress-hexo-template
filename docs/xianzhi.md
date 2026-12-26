@@ -120,6 +120,7 @@ tools/
 | --- | --- |
 | 改站名、公告、客服号、备案号 | `source/_data/xianzhi/site.json` |
 | 加一部书目 | 往 `products.json` 加一条，封面放 `source/images/cover/<id>.svg`（或 jpg/png） |
+| 换真实封面 | 见「4.1 接入自己的封面图」 |
 | 加一个省份 | `categories.json` 加一条，再放书目 |
 | 发一篇资讯 | `articles.json` 加一条 |
 | 改「下载须知 / 关于本站 / 联系我们」 | `pages.json` |
@@ -133,6 +134,24 @@ npm run clean && npm run build     # 输出到 public/
 npm run server                     # 本地预览 http://localhost:4000
 ```
 
+### 4.1 接入自己的封面图
+
+仓库里 998 张封面是 `tools/build_seed_data.py` 按书名生成的 SVG 占位图（每张 1.4KB）。换成真实封面只需一条命令：
+
+```bash
+# 1) 把图片放进任意目录，文件名以书目 id 开头：1769.jpg、1769_唐县志.jpg、1769-cover.png 都行
+#    书籍 id 就是详情页地址里的数字：/product/1769/ → 1769
+# 2) 转换 + 生成缩略图 + 回写 products.json
+python3 tools/import_covers.py --src ~/covers
+# 可选参数：--size 700（详情页长边）--thumb 180（列表缩略图宽）--quality 80
+# 3) 重新构建
+npm run clean && npm run build
+```
+
+脚本会输出 `source/images/cover/<id>.jpg`（详情页用）和 `source/images/cover/thumb/<id>.jpg`（列表用，避免列表页加载大图），并把 `products.json` 的 `cover` / `thumb` 字段指过去；文件名对不上 id 的会被列出来。
+
+没有图片的书目会继续用占位图，可以分批导入。封面扫描件、设计稿等素材请自备并确认授权——仓库的采集脚本只取书目著录字段，不下载第三方站点的图片。
+
 ## 5. 采集脚本（可选）
 
 `tools/scrape_catalog.py` 只采集**书目著录字段**（书名、作者、编纂单位、版本、出版时间、册卷、文件大小、清晰度、完整性），用于把目录一次性铺满；不采集介绍正文、不下载封面图片。
@@ -144,6 +163,8 @@ python3 tools/scrape_catalog.py --out source/_data/xianzhi --pages 3
 python3 tools/scrape_catalog.py --out source/_data/xianzhi --details-only --add-ids 1769
 # 整理成 products.json 并生成封面占位图
 python3 tools/build_seed_data.py
+# 换成自己的真实封面（见 4.1）
+python3 tools/import_covers.py --src ~/covers
 ```
 
 当前仓库内的数据：34 个分类、998 部书目（其中 91 部带完整著录字段：作者/册卷/大小/清晰度等），13 篇示例资讯。
@@ -154,11 +175,12 @@ python3 tools/build_seed_data.py
 - **EdgeOne Pages / Vercel / Netlify**：构建命令 `npm run build`，输出目录 `public`。
 - **对象存储 + CDN**：`public/` 整目录上传即可，注意把 404 指向 `404.html`。
 - 上线前把 `_config.yml` 的 `url`、`site.json` 的 `beian` / `address` 改成真实信息，并替换 `logo.svg`、幻灯片与封面。
+- 静态资源建议开长缓存（CSS/JS/图片 `Cache-Control: public, max-age=31536000, immutable`，HTML 短缓存）；首页只有 24 个请求、约 70KB，瓶颈通常在建站平台的响应时间，而不在页面体积。
 
 ## 7. 与原站的差异（必读）
 
 1. **地址形式**：PHP 的 `?id=` 参数改为目录式静态地址，见第 1 节对照表；如需保留旧链接，可在托管侧加 301 规则。
-2. **目录数据**：只采用了事实性著录字段（书名、卷数、纂修者、版本、出版年、价格、分类）。原站的介绍文案、封面扫描件属于原站内容，未复制；详情页正文为本站模板文案，封面为程序生成的占位图。
+2. **目录数据**：只采用了事实性著录字段（书名、卷数、纂修者、版本、出版年、价格、分类）。原站的介绍文案、封面扫描件属于原站内容，未复制；详情页正文为本站模板文案，封面默认为程序生成的占位图，可用 `tools/import_covers.py` 换成自己的图（见 4.1）。
 3. **资讯**：文章为示例稿件（原创撰写），结构与栏目对齐原站，正文需替换为运营方自己的内容。
 4. **手机版**：原站是 `/m` 独立模板，这里改为全站响应式；`手机版` 链接指向首页。
 5. **统计/推广代码**：原站的 CNZZ、百度推送等第三方代码未迁入，如需统计请自行加。

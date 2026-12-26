@@ -144,7 +144,7 @@
           if (h.type === 'product') {
             var p = h.p;
             return '<li>' +
-              '<span class="thumb"><img src="' + esc(p.c) + '" alt="' + esc(p.n) + '"></span>' +
+              '<span class="thumb"><img src="' + esc(p.t || p.c) + '" alt="' + esc(p.n) + '" loading="lazy"></span>' +
               '<p class="name"><a href="' + esc(p.u) + '">' + esc(p.n) + ' PDF下载</a></p>' +
               '<p class="meta">' + esc(p.p) + (p.v ? ' · ' + esc(p.v) : '') + ' · PDF 电子影印版</p>' +
               '</li>';
