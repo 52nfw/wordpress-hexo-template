@@ -1,0 +1,26 @@
+---
+layout: layout
+---
+<div class="wrap mb">
+  <div id="pageIn" style="float:none;width:auto">
+    <%- partial('_partial/breadcrumb') %>
+    <div id="searchPage">
+      <h1>站内检索</h1>
+      <div class="info">输入地名或书名关键词，例如“唐县”“无极”“乾隆”，支持模糊匹配。</div>
+      <div id="searchForm">
+        <div class="searchBox">
+          <form method="get" action="<%- url_for('/search/') %>" id="searchFormPage">
+            <input name="s" type="text" class="keyword" id="searchKeyword" placeholder="输入您要搜索的县志地名" autocomplete="off" maxlength="128">
+            <input type="submit" class="btnSearch" value="提交">
+          </form>
+        </div>
+      </div>
+      <div id="searchStat" class="info"></div>
+      <ul id="searchResult"></ul>
+    </div>
+  </div>
+  <div class="clear"></div>
+</div>
+<script>
+window.SEARCH_INDEX_URL = "<%- url_for('/search-index.json') %>";
+</script>

@@ -1,0 +1,12 @@
+<div id="pageLeft">
+  <div class="treeBox">
+    <h3>县志分类</h3>
+    <ul>
+      <% page.categories.forEach(function(c){ %>
+      <li class="<%= page.currentCategory === c.id ? 'cur' : '' %>">
+        <a href="<%- url_for('/product_category/' + c.id + '/') %>"><%= c.name %></a>
+      </li>
+      <% }); %>
+    </ul>
+  </div>
+</div>

@@ -23,3 +23,13 @@ npm i
 # Local debugging
 WP_URL=https://your.site.url node scripts/wp-sync.js && hexo serve
 ```
+
+## County gazetteer site template (theme: xianzhi)
+
+A second theme in this repo reproduces a county-gazetteer / local-chronicle PDF catalog site: home, full catalog, 34 category listings, book detail, news list, article detail, static pages, client-side search and 404. All content is driven by `source/_data/xianzhi/*.json`.
+
+- Theme: `themes/xianzhi/`
+- Generator: `scripts/xianzhi_generator.js` (also emits `search-index.json` and `sitemap.xml`)
+- Full guide (URL map, data schema, maintenance, deploy): [docs/xianzhi.md](docs/xianzhi.md)
+
+The original Argon theme and `scripts/wp-sync.js` are untouched: set `theme: argon` in `_config.yml` to switch back.

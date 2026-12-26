@@ -1,0 +1,19 @@
+<% var p = page.pager; if (p && p.pages > 1) { %>
+<div class="pager">
+  总计 <%= p.total %> 个记录，共 <%= p.pages %> 页，当前第 <%= p.current %> 页 |
+  <% if (p.current > 1) { %>
+  <a href="<%- url_for(p.first) %>">第一页</a>
+  <a href="<%- url_for(p.prev) %>">上一页</a>
+  <% } else { %>
+  <span>第一页</span> <span>上一页</span>
+  <% } %>
+  <% if (p.current < p.pages) { %>
+  <a href="<%- url_for(p.next) %>">下一页</a>
+  <a href="<%- url_for(p.last) %>">最末页</a>
+  <% } else { %>
+  <span>下一页</span> <span>最末页</span>
+  <% } %>
+</div>
+<% } else if (p) { %>
+<div class="pager">总计 <%= p.total %> 个记录，共 1 页，当前第 1 页</div>
+<% } %>

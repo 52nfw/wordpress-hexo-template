@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="350" viewBox="0 0 980 350">
+<defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a2a3d"/><stop offset="1" stop-color="#14141f"/></linearGradient></defs>
+<rect width="980" height="350" fill="url(#g2)"/>
+<g opacity=".14" fill="none" stroke="#fff" stroke-width="1">
+  <rect x="640" y="40" width="120" height="160"/><rect x="672" y="66" width="120" height="160"/><rect x="704" y="92" width="120" height="160"/>
+  <rect x="736" y="118" width="120" height="160"/><rect x="768" y="144" width="120" height="160"/>
+</g>
+<text x="70" y="150" font-family="Microsoft YaHei,sans-serif" font-size="40" font-weight="700" fill="#fff">旧志影印 · 版面如初</text>
+<text x="72" y="196" font-family="Microsoft YaHei,sans-serif" font-size="17" fill="#fff" opacity=".82">保留原书目录、正文与图表，PDF 格式，电脑手机均可阅读</text>
+<rect x="72" y="222" width="86" height="36" rx="3" fill="#8ec200"/>
+<text x="115" y="246" text-anchor="middle" font-family="Microsoft YaHei,sans-serif" font-size="15" fill="#fff">进入目录</text>
+<g opacity=".75"><rect x="70" y="286" width="40" height="3" fill="#8ec200"/><rect x="120" y="286" width="120" height="3" fill="#fff" opacity=".5"/></g>
+</svg>

@@ -1,0 +1,17 @@
+<div id="header">
+  <div class="wrap">
+    <div class="logo">
+      <a href="<%- url_for('/') %>" title="<%= page.siteData.name %>">
+        <img src="<%- url_for('/images/logo.svg') %>" alt="<%= page.siteData.name %>">
+      </a>
+    </div>
+    <div class="search">
+      <div class="searchBox">
+        <form name="search" id="searchFormTop" method="get" action="<%- url_for('/search/') %>">
+          <input name="s" type="text" class="keyword" placeholder="输入您要搜索的县志地名" autocomplete="off" maxlength="128">
+          <input type="submit" class="btnSearch" value="提交">
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

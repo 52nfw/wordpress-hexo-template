@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= page.meta_title || page.siteData.name %></title>
+<meta name="keywords" content="<%= page.meta_keywords || page.siteData.keywords %>">
+<meta name="description" content="<%= page.meta_description || page.siteData.description %>">
+<meta name="generator" content="Hexo">
+<link rel="icon" href="<%- url_for('/images/logo.svg') %>" type="image/svg+xml">
+<link rel="stylesheet" href="<%- url_for('/css/style.css') %>">
+</head>
+<body>
+<div id="wrapper">
+  <%- partial('_partial/topbar') %>
+  <%- partial('_partial/header') %>
+  <%- partial('_partial/nav') %>
+  <%- partial('_partial/notice') %>
+  <%- body %>
+  <%- partial('_partial/footer') %>
+  <%- partial('_partial/onlineservice') %>
+</div>
+<script src="<%- url_for('/js/site.js') %>"></script>
+</body>
+</html>

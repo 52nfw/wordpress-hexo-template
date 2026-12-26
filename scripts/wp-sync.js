@@ -72,4 +72,9 @@ async function main() {
   }
 }
 
-main();
+// 仅作为 CLI 执行时运行；被 Hexo 当作插件加载时不要触发同步
+if (require.main === module) {
+  main();
+}
+
+module.exports = { main };
