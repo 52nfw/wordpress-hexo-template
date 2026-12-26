@@ -139,6 +139,9 @@ a:hover { text-decoration: underline; color: #c70d0e; }
 #mainNav li.hover ul { display: block; }
 #mainNav li ul li.hover a { background: #3a3a3a; color: #fff; }
 
+/* 仅给搜索引擎与读屏器的标题 */
+.srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
 /* ---------- 公告条 ---------- */
 .noticeBar {
   width: 980px;
@@ -471,6 +474,28 @@ a:hover { text-decoration: underline; color: #c70d0e; }
 #article .content li, #page .content li { margin-bottom: 6px; }
 #article .content a, #page .content a { color: #0052ea; }
 #article .pager { text-align: left; }
+
+/* 文章标签与相关阅读 */
+#article .artBanner { margin-bottom: 16px; }
+#article .artBanner img { display: block; width: 100%; max-width: 780px; height: auto; }
+#article .artTags { padding: 16px 0 4px; color: #999; font-size: 13px; border-top: 1px dotted #e2e2e2; margin-top: 18px; }
+#article .artTags a {
+  display: inline-block;
+  margin: 0 6px 8px 0;
+  padding: 2px 9px;
+  border: 1px solid #e2ddcf;
+  background: #fbf9f3;
+  color: #6d6455;
+  font-size: 12px;
+}
+#article .artTags a:hover { border-color: #c9b98d; background: #f6f1e3; color: #4a4237; }
+#article .relatedList { margin-top: 26px; border-top: 1px solid #eee; padding-top: 16px; }
+#article .relatedList h3 { font-size: 15px; color: #333; font-weight: bold; margin-bottom: 10px; }
+#article .relatedList li { padding: 6px 0; border-bottom: 1px dotted #ececec; font-size: 14px; overflow: hidden; }
+#article .relatedList li a { color: #444; }
+#article .relatedList li a:hover { color: #0072c6; }
+#article .relatedList li em { float: right; color: #aaa; font-style: normal; font-size: 12px; }
+#article .content img { display: block; margin: 10px auto; }
 
 /* ---------- 搜索结果 ---------- */
 #searchPage { padding: 20px 0; }

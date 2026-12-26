@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="110" viewBox="0 0 780 110">
+  <rect width="780" height="110" fill="#3a3a3a"/>
+  <g fill="none" stroke="#4d4d4d" stroke-width="1">
+    <rect x="540" y="18" width="74" height="74"/><rect x="566" y="30" width="74" height="74"/><rect x="592" y="42" width="74" height="74"/>
+  </g>
+  <text x="40" y="52" fill="#f0e6c8" font-family="'Microsoft YaHei',sans-serif" font-size="26" font-weight="bold">县志新闻</text>
+  <text x="40" y="82" fill="#9a9a9a" font-family="'Microsoft YaHei',sans-serif" font-size="13" letter-spacing="1">地方志编修动态 · 志书体例 · 旧志版本</text>
+  <rect x="40" y="92" width="46" height="3" fill="#8ec200"/>
+</svg>

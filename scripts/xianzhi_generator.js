@@ -21,7 +21,10 @@
  *   /article/:id/                    文章详情
  *   /about/ /notice/ /contact/       单页
  *   /search/                         站内检索（前端索引）
- *   /404.html
+ *   /robots.txt  /sitemap.xml  /404.html
+ *
+ * SEO：每页输出唯一 title / description / keywords、canonical、rel=prev|next、
+ *      Open Graph、Twitter Card 与 JSON-LD（WebSite / BreadcrumbList / Book / Article / CollectionPage）。
  */
 
 const fs = require('fs');
@@ -66,6 +69,162 @@ function routePath(base, n) {
   return p.endsWith('/') ? `${p}index.html` : p;
 }
 
+/* ------------------------------ SEO 工具 ------------------------------ */
+
+function absUrl(site, p) {
+  const base = String(site.canonical || '').replace(/\/+$/, '');
+  return base + (p.startsWith('/') ? p : `/${p}`);
+}
+
+function uniq(list) {
+  return Array.from(new Set(list.filter(Boolean)));
+}
+
+/** 面包屑 JSON-LD */
+function crumbsLd(site, crumbs, selfUrl) {
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map((c, i) => {
+      const item = { '@type': 'ListItem', position: i + 1, name: c.name };
+      if (c.url) item.item = absUrl(site, c.url);
+      else if (i === crumbs.length - 1) item.item = selfUrl;
+      return item;
+    })
+  };
+}
+
+/** 站点级 WebSite + 站内搜索 Action */
+function websiteLd(site, siteUrl) {
+  return {
+    '@type': 'WebSite',
+    '@id': `${siteUrl}#website`,
+    url: siteUrl,
+    name: site.name,
+    description: site.description,
+    inLanguage: 'zh-CN',
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: { '@type': 'EntryPoint', urlTemplate: `${absUrl(site, '/search/')}?s={search_term_string}` },
+      'query-input': 'required name=search_term_string'
+    }
+  };
+}
+
+function articleLd(site, a, url, catName) {
+  return {
+    '@type': 'Article',
+    '@id': `${url}#article`,
+    headline: a.title,
+    description: a.desc,
+    image: a.cover ? absUrl(site, a.cover) : undefined,
+    datePublished: a.date,
+    dateModified: a.date,
+    inLanguage: 'zh-CN',
+    articleSection: catName,
+    keywords: (a.keywords || []).join(','),
+    author: { '@type': 'Organization', name: site.name },
+    publisher: {
+      '@type': 'Organization',
+      name: site.name,
+      logo: { '@type': 'ImageObject', url: absUrl(site, '/images/logo.svg') }
+    },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+    interactionStatistic: {
+      '@type': 'InteractionCounter',
+      interactionType: 'https://schema.org/ReadAction',
+      userInteractionCount: a.views || 0
+    }
+  };
+}
+
+function productLd(site, p, url, catName) {
+  const m = p.meta || {};
+  return {
+    '@type': 'Book',
+    '@id': `${url}#book`,
+    name: p.name,
+    alternateName: p.title,
+    url,
+    image: absUrl(site, p.cover),
+    description: productDesc(p),
+    inLanguage: 'zh-CN',
+    bookFormat: 'https://schema.org/EBook',
+    genre: `${p.province}地方志`,
+    author: m['作者'] ? { '@type': 'Person', name: m['作者'] } : undefined,
+    publisher: m['出版社'] ? { '@type': 'Organization', name: m['出版社'] } : undefined,
+    datePublished: m['出版时间'] || undefined,
+    offers: {
+      '@type': 'Offer',
+      url,
+      price: String(p.price || ''),
+      priceCurrency: 'CNY',
+      availability: 'https://schema.org/InStock',
+      seller: { '@type': 'Organization', name: site.name }
+    },
+    isPartOf: {
+      '@type': 'CollectionPage',
+      name: `${catName}县志目录`,
+      url: absUrl(site, `/product_category/${p.category_id}/`)
+    }
+  };
+}
+
+function collectionLd(site, url, name, description, items, itemUrl) {
+  return {
+    '@type': 'CollectionPage',
+    '@id': `${url}#collection`,
+    url,
+    name,
+    description,
+    inLanguage: 'zh-CN',
+    isPartOf: { '@type': 'WebSite', '@id': `${absUrl(site, '/')}#website` },
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: items.length,
+      itemListElement: items.slice(0, 20).map((it, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        url: absUrl(site, itemUrl(it)),
+        name: it.name || it.title
+      }))
+    }
+  };
+}
+
+/** 书目 description：只用页面上真实呈现的著录字段 */
+function productDesc(p) {
+  const m = p.meta || {};
+  const parts = [`${p.name}，${p.province}地方志 PDF 电子影印版`];
+  if (m['版本']) parts.push(m['版本']);
+  if (m['出版时间']) parts.push(`出版时间 ${m['出版时间']}`);
+  if (m['册数']) parts.push(m['册数']);
+  if (m['书籍大小']) parts.push(`文件大小 ${m['书籍大小']}`);
+  if (m['书籍清晰度']) parts.push(m['书籍清晰度']);
+  if (m['书籍完整性']) parts.push(m['书籍完整性']);
+  return `${parts.join('，')}。可先核对目录与样张，再决定是否购买。`;
+}
+
+function productKeywords(p, catName) {
+  const m = p.meta || {};
+  return uniq([
+    p.name,
+    `${p.name}PDF下载`,
+    `${p.province}县志`,
+    `${p.province}地方志`,
+    catName,
+    m['出版社'],
+    m['作者']
+  ])
+    .slice(0, 6)
+    .join(',');
+}
+
+/** 截断过长的书名，避免 title 被搜索引擎截掉后半段 */
+function clip(text, max) {
+  const t = String(text || '').replace(/\s+/g, ' ').trim();
+  return t.length <= max ? t : `${t.slice(0, max - 1)}…`;
+}
+
 /**
  * 生成一组分页列表页
  */
@@ -77,7 +236,7 @@ function listRoutes({ items, base, layout, buildData }) {
     routes.push({
       path: routePath(base, n),
       layout,
-      data: buildData(slice, makePager(items.length, n, base), n)
+      data: buildData(slice, makePager(items.length, n, base), n, pages)
     });
   }
   return routes;
@@ -116,6 +275,7 @@ hexo.extend.generator.register('xianzhi', function (locals) {
   const siteData = data.site;
   const categories = data.categories;
   const articleCategories = data.articleCategories;
+  const siteUrl = absUrl(siteData, '/');
 
   const products = data.products.slice().sort((a, b) => b.id - a.id);
   const articles = data.articles
@@ -138,9 +298,17 @@ hexo.extend.generator.register('xianzhi', function (locals) {
     layout: 'index',
     data: Object.assign({}, base, {
       navKey: 'home',
-      meta_title: `${siteData.name} - ${siteData.slogan}`,
+      meta_title: `${siteData.name}_全国县志地方志PDF电子版下载`,
       meta_keywords: siteData.keywords,
       meta_description: siteData.description,
+      canonical: siteUrl,
+      ogType: 'website',
+      ogImage: absUrl(siteData, '/images/slide-1.svg'),
+      jsonld: {
+        '@context': 'https://schema.org',
+        '@graph': [websiteLd(siteData, siteUrl), crumbsLd(siteData, homeCrumbs, siteUrl)]
+      },
+      h1: `${siteData.name} - ${siteData.slogan}`,
       featured: pickFeatured(products, HOME_FEATURED),
       news: articles.slice(0, HOME_NEWS),
       crumbs: homeCrumbs
@@ -153,17 +321,37 @@ hexo.extend.generator.register('xianzhi', function (locals) {
       items: products,
       base: '/product_category/',
       layout: 'product_list',
-      buildData: (items, pager, n) =>
-        Object.assign({}, base, {
+      buildData: (items, pager, n, pages) => {
+        const selfPath = pageUrl('/product_category/', n);
+        const url = absUrl(siteData, selfPath);
+        const title =
+          n > 1
+            ? `全国县志目录 第${n}页_共${products.length}部_${siteData.name}`
+            : `县志下载目录_全国${products.length}部县志地方志PDF_${siteData.name}`;
+        const desc = `全国县志、府志、州志与专业志目录，共 ${products.length} 部，按 34 个省级分类整理。当前第 ${n} 页，每页 ${PAGE_SIZE} 部，可按书名或地名检索。`;
+        return Object.assign({}, base, {
           navKey: 'product',
-          meta_title: n > 1 ? `县志下载 第${n}页 | ${siteData.name}` : `县志下载 | ${siteData.name}`,
-          meta_keywords: `${siteData.keywords},县志目录`,
-          meta_description: `全国县志地方志目录，共 ${products.length} 部，按省份分类，支持在线阅读目录与样张核对。`,
+          meta_title: title,
+          meta_keywords: `县志目录,县志下载,地方志PDF,${siteData.name}`,
+          meta_description: desc,
+          canonical: url,
+          relPrev: n > 1 ? absUrl(siteData, pageUrl('/product_category/', n - 1)) : null,
+          relNext: n < pages ? absUrl(siteData, pageUrl('/product_category/', n + 1)) : null,
+          ogType: 'website',
+          jsonld: {
+            '@context': 'https://schema.org',
+            '@graph': [
+              crumbsLd(siteData, [{ name: '首页', url: '/' }, { name: '县志下载' }], url),
+              collectionLd(siteData, url, title, desc, items, (it) => `/product/${it.id}/`)
+            ]
+          },
+          h1: n > 1 ? `全国县志目录 第${n}页` : '全国县志地方志目录',
           currentCategory: 0,
           crumbs: [{ name: '首页', url: '/' }, { name: '县志下载' }],
           items,
           pager
-        })
+        });
+      }
     })
   );
 
@@ -175,15 +363,36 @@ hexo.extend.generator.register('xianzhi', function (locals) {
         items: catProducts,
         base: `/product_category/${cat.id}/`,
         layout: 'product_list',
-        buildData: (items, pager, n) =>
-          Object.assign({}, base, {
+        buildData: (items, pager, n, pages) => {
+          const selfPath = pageUrl(`/product_category/${cat.id}/`, n);
+          const url = absUrl(siteData, selfPath);
+          const catName = cat.id === 6 ? '文物图集' : cat.id === 8 ? '宗教资料' : `${cat.name}县志`;
+          const title =
+            n > 1
+              ? `${catName}目录 第${n}页_共${catProducts.length}部_${siteData.name}`
+              : `${catName}PDF下载_共${catProducts.length}部${cat.name}地方志_${siteData.name}`;
+          const desc = `收录${cat.name}${catProducts.length}部志书：县志、府志、州志、乡土志与专业志，含明清刻本、民国铅印本与新中国新志的 PDF 电子影印版。当前第 ${n} 页。`;
+          return Object.assign({}, base, {
             navKey: cat.id === 6 ? 'cat-6' : cat.id === 8 ? 'cat-8' : 'product',
-            meta_title:
-              n > 1
-                ? `${cat.name}县志 第${n}页 | 县志下载 | ${siteData.name}`
-                : `${cat.name}县志PDF下载 | 县志下载 | ${siteData.name}`,
-            meta_keywords: `${cat.name}县志,${cat.name}地方志,${cat.name}PDF下载`,
-            meta_description: `${cat.name}县志、地方志、专业志目录，共 ${catProducts.length} 部，提供PDF电子影印版。`,
+            meta_title: title,
+            meta_keywords: `${cat.name}县志,${cat.name}地方志,${cat.name}PDF下载,${catName}目录`,
+            meta_description: desc,
+            canonical: url,
+            relPrev: n > 1 ? absUrl(siteData, pageUrl(`/product_category/${cat.id}/`, n - 1)) : null,
+            relNext: n < pages ? absUrl(siteData, pageUrl(`/product_category/${cat.id}/`, n + 1)) : null,
+            ogType: 'website',
+            jsonld: {
+              '@context': 'https://schema.org',
+              '@graph': [
+                crumbsLd(
+                  siteData,
+                  [{ name: '首页', url: '/' }, { name: '县志下载', url: '/product_category/' }, { name: cat.name }],
+                  url
+                ),
+                collectionLd(siteData, url, title, desc, items, (it) => `/product/${it.id}/`)
+              ]
+            },
+            h1: n > 1 ? `${catName}目录 第${n}页` : `${catName}目录`,
             currentCategory: cat.id,
             crumbs: [
               { name: '首页', url: '/' },
@@ -192,7 +401,8 @@ hexo.extend.generator.register('xianzhi', function (locals) {
             ],
             items,
             pager
-          })
+          });
+        }
       })
     );
   });
@@ -206,15 +416,35 @@ hexo.extend.generator.register('xianzhi', function (locals) {
     const siblings = byCategory[p.category_id] || [];
     const idx = siblings.findIndex((x) => x.id === p.id);
     const cat = categories.find((c) => c.id === p.category_id) || { name: p.province };
-    const meta = p.meta || {};
+    const url = absUrl(siteData, `/product/${p.id}/`);
+    const desc = productDesc(p);
     routes.push({
       path: `product/${p.id}/index.html`,
       layout: 'product',
       data: Object.assign({}, base, {
         navKey: p.category_id === 6 ? 'cat-6' : p.category_id === 8 ? 'cat-8' : 'product',
-        meta_title: `${p.name}PDF下载 | ${cat.name} | 县志下载 | ${siteData.name}`,
-        meta_keywords: `${p.name},${cat.name}县志,${p.name}PDF下载`,
-        meta_description: `${p.name}PDF电子影印版，${meta['出版时间'] || ''}${meta['作者'] ? '，' + meta['作者'] : ''}。${p.summary}`,
+        meta_title: `${clip(p.name, 26)}PDF下载_${cat.name}地方志_${siteData.name}`,
+        meta_keywords: productKeywords(p, cat.name),
+        meta_description: desc.slice(0, 150),
+        canonical: url,
+        ogType: 'book',
+        ogImage: absUrl(siteData, p.cover),
+        jsonld: {
+          '@context': 'https://schema.org',
+          '@graph': [
+            crumbsLd(
+              siteData,
+              [
+                { name: '首页', url: '/' },
+                { name: '县志下载', url: '/product_category/' },
+                { name: cat.name, url: `/product_category/${p.category_id}/` },
+                { name: `${p.name}PDF下载` }
+              ],
+              url
+            ),
+            productLd(siteData, p, url, cat.name)
+          ]
+        },
         currentCategory: p.category_id,
         crumbs: [
           { name: '首页', url: '/' },
@@ -235,16 +465,34 @@ hexo.extend.generator.register('xianzhi', function (locals) {
       items: articles,
       base: '/article_category/',
       layout: 'article_list',
-      buildData: (items, pager, n) =>
-        Object.assign({}, base, {
+      buildData: (items, pager, n, pages) => {
+        const selfPath = pageUrl('/article_category/', n);
+        const url = absUrl(siteData, selfPath);
+        const title =
+          n > 1 ? `县志资讯 第${n}页_${siteData.name}` : `县志资讯_县志公告与县志新闻_${siteData.name}`;
+        const desc = `县志公告与县志新闻，共 ${articles.length} 篇：地方志编修动态、志书体例与阅读方法、本站发货与下载说明。当前第 ${n} 页。`;
+        return Object.assign({}, base, {
           navKey: 'article',
-          meta_title: n > 1 ? `县志资讯 第${n}页 | ${siteData.name}` : `县志资讯 | ${siteData.name}`,
-          meta_description: '地方志编修动态、志书体例与旧志阅读方法、本站公告。',
+          meta_title: title,
+          meta_keywords: '县志资讯,县志公告,县志新闻,地方志编修',
+          meta_description: desc,
+          canonical: url,
+          relPrev: n > 1 ? absUrl(siteData, pageUrl('/article_category/', n - 1)) : null,
+          relNext: n < pages ? absUrl(siteData, pageUrl('/article_category/', n + 1)) : null,
+          jsonld: {
+            '@context': 'https://schema.org',
+            '@graph': [
+              crumbsLd(siteData, [{ name: '首页', url: '/' }, { name: '县志资讯' }], url),
+              collectionLd(siteData, url, title, desc, items, (it) => `/article/${it.id}/`)
+            ]
+          },
+          h1: n > 1 ? `县志资讯 第${n}页` : '县志资讯',
           currentArticleCategory: 0,
           crumbs: [{ name: '首页', url: '/' }, { name: '县志资讯' }],
           items,
           pager
-        })
+        });
+      }
     })
   );
 
@@ -256,10 +504,34 @@ hexo.extend.generator.register('xianzhi', function (locals) {
         items: catArticles,
         base: `/article_category/${cat.id}/`,
         layout: 'article_list',
-        buildData: (items, pager, n) =>
-          Object.assign({}, base, {
+        buildData: (items, pager, n, pages) => {
+          const selfPath = pageUrl(`/article_category/${cat.id}/`, n);
+          const url = absUrl(siteData, selfPath);
+          const title =
+            n > 1
+              ? `${cat.name} 第${n}页_${siteData.name}`
+              : `${cat.name}_共${catArticles.length}篇_县志资讯_${siteData.name}`;
+          const desc = `${cat.name}栏目共 ${catArticles.length} 篇：围绕地方志编修、志书体例、旧志版本与本站服务展开。当前第 ${n} 页。`;
+          return Object.assign({}, base, {
             navKey: cat.id === 1 ? 'a-1' : 'a-2',
-            meta_title: n > 1 ? `${cat.name} 第${n}页 | 县志资讯 | ${siteData.name}` : `${cat.name} | 县志资讯 | ${siteData.name}`,
+            meta_title: title,
+            meta_keywords: `${cat.name},县志资讯,地方志`,
+            meta_description: desc,
+            canonical: url,
+            relPrev: n > 1 ? absUrl(siteData, pageUrl(`/article_category/${cat.id}/`, n - 1)) : null,
+            relNext: n < pages ? absUrl(siteData, pageUrl(`/article_category/${cat.id}/`, n + 1)) : null,
+            jsonld: {
+              '@context': 'https://schema.org',
+              '@graph': [
+                crumbsLd(
+                  siteData,
+                  [{ name: '首页', url: '/' }, { name: '县志资讯', url: '/article_category/' }, { name: cat.name }],
+                  url
+                ),
+                collectionLd(siteData, url, title, desc, items, (it) => `/article/${it.id}/`)
+              ]
+            },
+            h1: n > 1 ? `${cat.name} 第${n}页` : cat.name,
             currentArticleCategory: cat.id,
             crumbs: [
               { name: '首页', url: '/' },
@@ -268,23 +540,64 @@ hexo.extend.generator.register('xianzhi', function (locals) {
             ],
             items,
             pager
-          })
+          });
+        }
       })
     );
   });
 
   /* ---------------- 文章详情 ---------------- */
-  const articlesAsc = articles.slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.id - b.id));
+  const articlesAsc = articles
+    .slice()
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.id - b.id));
+  const articleIndex = new Map(articlesAsc.map((a, i) => [a.id, i]));
+  const relatedCache = new Map();
   articles.forEach((a) => {
-    const idx = articlesAsc.findIndex((x) => x.id === a.id);
+    const idx = articleIndex.get(a.id);
     const cat = articleCategories.find((c) => c.id === a.category_id) || { name: '县志资讯' };
+    const url = absUrl(siteData, `/article/${a.id}/`);
+
+    // 相关阅读：同栏目，按共享关键词数量排序，取 8 篇
+    let pool = relatedCache.get(a.category_id);
+    if (!pool) {
+      pool = articles.filter((x) => x.category_id === a.category_id);
+      relatedCache.set(a.category_id, pool);
+    }
+    const kw = new Set(a.keywords || []);
+    const related = pool
+      .filter((x) => x.id !== a.id)
+      .map((x) => ({ a: x, score: (x.keywords || []).filter((k) => kw.has(k)).length }))
+      .sort((p, q) => q.score - p.score || (q.a.date > p.a.date ? 1 : -1))
+      .slice(0, 8)
+      .map((x) => x.a);
+
     routes.push({
       path: `article/${a.id}/index.html`,
       layout: 'article',
       data: Object.assign({}, base, {
         navKey: a.category_id === 1 ? 'a-1' : 'a-2',
-        meta_title: `${a.title} | ${cat.name} | ${siteData.name}`,
+        meta_title: `${clip(a.title, 30)}_${cat.name}_${siteData.name}`,
+        meta_keywords: (a.keywords && a.keywords.length ? a.keywords : [a.title]).join(','),
         meta_description: a.desc,
+        canonical: url,
+        ogType: 'article',
+        ogImage: a.cover ? absUrl(siteData, a.cover) : absUrl(siteData, `/images/art-${a.category_id}.svg`),
+        jsonld: {
+          '@context': 'https://schema.org',
+          '@graph': [
+            crumbsLd(
+              siteData,
+              [
+                { name: '首页', url: '/' },
+                { name: '县志资讯', url: '/article_category/' },
+                { name: cat.name, url: `/article_category/${a.category_id}/` },
+                { name: a.title }
+              ],
+              url
+            ),
+            articleLd(siteData, a, url, cat.name)
+          ]
+        },
         currentArticleCategory: a.category_id,
         crumbs: [
           { name: '首页', url: '/' },
@@ -293,20 +606,41 @@ hexo.extend.generator.register('xianzhi', function (locals) {
           { name: a.title }
         ],
         item: a,
+        related,
+        banner: `/images/art-${a.category_id}.svg`,
         prevArticle: idx > 0 ? articlesAsc[idx - 1] : null,
-        nextArticle: idx >= 0 && idx < articlesAsc.length - 1 ? articlesAsc[idx + 1] : null
+        nextArticle: idx < articlesAsc.length - 1 ? articlesAsc[idx + 1] : null
       })
     });
   });
 
   /* ---------------- 单页 ---------------- */
   data.pages.forEach((pg) => {
+    const url = absUrl(siteData, `/${pg.slug}/`);
     routes.push({
       path: `${pg.slug}/index.html`,
       layout: 'page',
       data: Object.assign({}, base, {
         navKey: `page-${pg.slug}`,
-        meta_title: `${pg.title} | ${siteData.name}`,
+        meta_title: `${pg.title}_${siteData.name}`,
+        meta_keywords: `${pg.title},${siteData.name}`,
+        meta_description: pg.desc || `${pg.title}：${siteData.description}`,
+        canonical: url,
+        jsonld: {
+          '@context': 'https://schema.org',
+          '@graph': [
+            crumbsLd(siteData, [{ name: '首页', url: '/' }, { name: pg.title }], url),
+            {
+              '@type': 'WebPage',
+              '@id': `${url}#webpage`,
+              url,
+              name: pg.title,
+              description: pg.desc || siteData.description,
+              inLanguage: 'zh-CN',
+              isPartOf: { '@type': 'WebSite', '@id': `${siteUrl}#website` }
+            }
+          ]
+        },
         currentCategory: 0,
         crumbs: [{ name: '首页', url: '/' }, { name: pg.title }],
         item: pg
@@ -320,8 +654,11 @@ hexo.extend.generator.register('xianzhi', function (locals) {
     layout: 'search',
     data: Object.assign({}, base, {
       navKey: '',
-      meta_title: `站内检索 | ${siteData.name}`,
-      meta_description: '按地名或书名检索县志目录。',
+      meta_title: `站内检索_${siteData.name}`,
+      meta_keywords: `站内检索,县志检索,${siteData.name}`,
+      meta_description: '按地名或书名检索县志目录与资讯，支持“蓟县”“唐县”这类简称。',
+      canonical: absUrl(siteData, '/search/'),
+      robots: 'noindex,follow',
       currentCategory: 0,
       crumbs: [{ name: '首页', url: '/' }, { name: '站内检索' }]
     })
@@ -353,22 +690,43 @@ hexo.extend.generator.register('xianzhi', function (locals) {
     data: Object.assign({}, base, {
       navKey: '',
       onlineService: false,
-      meta_title: `页面不存在 | ${siteData.name}`,
+      meta_title: `页面不存在_${siteData.name}`,
+      meta_description: '页面不存在或地址已调整，可从首页或检索入口重新查找。',
+      canonical: absUrl(siteData, '/404.html'),
+      robots: 'noindex,follow',
       crumbs: [{ name: '首页', url: '/' }]
     })
   });
 
+  /* ---------------- robots.txt ---------------- */
+  routes.push({
+    path: 'robots.txt',
+    data: [
+      'User-agent: *',
+      'Allow: /',
+      'Disallow: /search/',
+      'Disallow: /search-index.json',
+      '',
+      `Sitemap: ${absUrl(siteData, '/sitemap.xml')}`,
+      ''
+    ].join('\n')
+  });
+
   /* ---------------- sitemap.xml ---------------- */
-  const urls = routes
+  const priorityOf = (p) =>
+    p === '' ? '1.0' : p.startsWith('product/') || p.startsWith('article/') ? '0.8' : '0.6';
+  const urlEntries = routes
     .filter((r) => r.path.endsWith('index.html'))
     .map((r) => {
       const p = r.path.replace(/index\.html$/, '');
-      return `  <url><loc>${siteData.canonical || ''}/${p}</loc></url>`;
+      const d = r.data || {};
+      const lastmod = d.item && d.item.date ? `\n    <lastmod>${d.item.date}</lastmod>` : '';
+      return `  <url>\n    <loc>${siteUrl}${p}</loc>${lastmod}\n    <changefreq>weekly</changefreq>\n    <priority>${priorityOf(p)}</priority>\n  </url>`;
     })
     .join('\n');
   routes.push({
     path: 'sitemap.xml',
-    data: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`
+    data: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urlEntries}\n</urlset>\n`
   });
 
   return routes;
