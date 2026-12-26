@@ -1,0 +1,53 @@
+---
+layout: layout
+---
+<div class="wrap mb">
+  <%- partial('_partial/sidebar_product') %>
+  <div id="pageIn">
+    <%- partial('_partial/breadcrumb') %>
+    <div id="product">
+      <div class="productImg">
+        <a href="<%- url_for(page.p.cover) %>" target="_blank"><img src="<%- url_for(page.p.cover) %>" alt="<%= page.p.name %>PDF下载" width="300"></a>
+      </div>
+      <div class="productInfo">
+        <h1><%= page.p.name %>PDF下载</h1>
+        <ul>
+          <li class="productPrice">价格：<em class="price">￥<%= page.p.price %> 元</em></li>
+          <li>格式：<%= page.p.format %></li>
+          <li>分类：<a href="<%- url_for('/product_category/' + page.p.category_id + '/') %>"><%= page.p.province %></a></li>
+        </ul>
+        <dl class="btnAsk">
+          <dt>购买咨询：</dt>
+          <dd>
+            <a href="<%- url_for('/contact/') %>">微信/QQ 咨询</a>
+            <a href="mailto:<%= page.siteData.email %>?subject=<%= encodeURIComponent(page.p.name + 'PDF下载') %>" class="mail">邮件咨询</a>
+          </dd>
+        </dl>
+      </div>
+      <div class="clear"></div>
+
+      <div class="productContent">
+        <h3>县志介绍</h3>
+        <div class="bookMeta">
+          <% Object.keys(page.p.meta).forEach(function(k){ if (page.p.meta[k]) { %>
+          <b><%= k %>：</b><%= page.p.meta[k] %><br>
+          <% } }); %>
+        </div>
+        <div class="intro">
+          <% page.p.intro.forEach(function(t){ %><p><%= t %></p><% }); %>
+        </div>
+        <div class="tips">
+          <span class="kf"><strong>客服微信：<%= page.siteData.wechat %>（QQ同号）</strong></span><br>
+          <span class="flow"><strong>交易流程：<%= page.siteData.flow.join(' → ') %></strong></span><br>
+          如果没有找到您需要的县志或资料，也可联系客服代查代找。
+        </div>
+        <div class="lift">
+          <% if (page.prevProduct) { %><span>上一部：<a href="<%- url_for('/product/' + page.prevProduct.id + '/') %>"><%= page.prevProduct.name %></a></span><% } %>
+          <% if (page.nextProduct) { %><span>下一部：<a href="<%- url_for('/product/' + page.nextProduct.id + '/') %>"><%= page.nextProduct.name %></a></span><% } %>
+          <span>返回：<a href="<%- url_for('/product_category/' + page.p.category_id + '/') %>"><%= page.p.province %>县志目录</a></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="clear"></div>
+</div>

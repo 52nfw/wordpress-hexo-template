@@ -1,0 +1,4 @@
+<div class="urHere">
+  当前位置：
+  <% page.crumbs.forEach(function(c, i){ %><% if (i > 0) { %><b>&gt;</b><% } %><% if (c.url) { %><a href="<%- url_for(c.url) %>"><%= c.name %></a><% } else { %><%= c.name %><% } %><% }); %>
+</div>

@@ -1,0 +1,81 @@
+---
+layout: layout
+---
+<div id="index" class="wrap mb">
+  <div class="slideShow">
+    <ul class="slides">
+      <% (theme.slides || []).forEach(function(s, i){ %>
+      <li class="<%= i === 0 ? 'active' : '' %>" style="background-image:url('<%- url_for(s.image) %>')">
+        <a href="<%- url_for(s.url) %>" title="<%= s.title %>"></a>
+      </li>
+      <% }); %>
+    </ul>
+    <div class="arrows">
+      <a href="javascript:;" class="prev" data-slide="prev">‹</a>
+      <a href="javascript:;" class="next" data-slide="next">›</a>
+    </div>
+    <div class="dots">
+      <% (theme.slides || []).forEach(function(s, i){ %>
+      <a href="javascript:;" class="<%= i === 0 ? 'active' : '' %>" data-slide-to="<%= i %>"><%= i + 1 %></a>
+      <% }); %>
+    </div>
+  </div>
+
+  <div id="indexLeft">
+    <div class="incBox">
+      <h3><a href="<%- url_for('/product_category/') %>">县志展示</a></h3>
+      <ul class="recommendProduct">
+        <% page.featured.forEach(function(p, i){ %>
+        <li class="<%= ((i + 1) % 4 === 0) ? 'clearBorder' : '' %>">
+          <p class="img"><a href="<%- url_for('/product/' + p.id + '/') %>"><img src="<%- url_for(p.cover) %>" alt="<%= p.name %>PDF下载" width="135" height="135" loading="lazy"></a></p>
+          <p class="name"><a href="<%- url_for('/product/' + p.id + '/') %>" title="<%= p.title %>"><%= p.name %> PDF下载</a></p>
+          <p class="price"><span class="price">￥<%= p.price %> 元</span></p>
+        </li>
+        <% }); %>
+      </ul>
+    </div>
+
+    <div class="incBox">
+      <h3>关于本站</h3>
+      <div class="about">
+        <div class="pic">
+          <img src="<%- url_for('/images/about.svg') %>" alt="<%= page.siteData.name %>" style="width:120px;height:154px;object-fit:cover">
+        </div>
+        <dl>
+          <dt><%= page.siteData.name %></dt>
+          <dd><%= page.siteData.description %></dd>
+        </dl>
+        <a href="<%- url_for('/about/') %>" class="aboutBtn">查看详细关于本站</a>
+        <div class="clear"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="indexRight">
+    <div class="incBox">
+      <h3><a href="<%- url_for('/article_category/') %>">新闻中心</a></h3>
+      <ul class="recommendArticle">
+        <% page.news.forEach(function(a, i){ %>
+        <li class="<%= (i === page.news.length - 1) ? 'last' : '' %>">
+          <b><%= a.date.slice(5) %></b>
+          <a href="<%- url_for('/article/' + a.id + '/') %>" title="<%= a.title %>"><%= a.title %></a>
+        </li>
+        <% }); %>
+      </ul>
+    </div>
+
+    <div class="incBox">
+      <div class="contactCard">
+        <h3>联系我们</h3>
+        <dl>
+          <dt>微信/QQ</dt><dd><%= page.siteData.qq %></dd>
+          <dt>邮箱</dt><dd><%= page.siteData.email %></dd>
+          <dt>工作时间</dt><dd><%= page.siteData.work_time %></dd>
+          <dt>地址</dt><dd><%= page.siteData.address %></dd>
+        </dl>
+        <div class="clear"></div>
+      </div>
+    </div>
+  </div>
+  <div class="clear"></div>
+</div>

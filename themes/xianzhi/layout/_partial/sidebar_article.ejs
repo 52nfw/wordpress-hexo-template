@@ -1,0 +1,21 @@
+<div id="pageLeft">
+  <div class="treeBox">
+    <h3>县志资讯</h3>
+    <ul>
+      <% page.articleCategories.forEach(function(c){ %>
+      <li class="<%= page.currentArticleCategory === c.id ? 'cur' : '' %>">
+        <a href="<%- url_for('/article_category/' + c.id + '/') %>"><%= c.name %></a>
+      </li>
+      <% }); %>
+    </ul>
+    <div class="search">
+      <div class="searchBox">
+        <form method="get" action="<%- url_for('/search/') %>">
+          <input type="hidden" name="module" value="article">
+          <input name="s" type="text" class="keyword" placeholder="文章搜索" autocomplete="off" maxlength="128">
+          <input type="submit" class="btnSearch" value="提交">
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

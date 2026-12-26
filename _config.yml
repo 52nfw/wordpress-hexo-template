@@ -3,17 +3,17 @@
 ## Source: https://github.com/hexojs/hexo/
 
 # Site
-title: My WordPress Hexo Site
-subtitle: ''
-description: ''
-keywords:
-author: Edgeone Pages
-language: en
+title: 中国县志大全
+subtitle: '全国县志地方志PDF电子版下载'
+description: '全国县志、地方志、省志、市志、府志的PDF电子影印版目录，按省份分类检索。'
+keywords: 县志,地方志,县志大全,县志下载,县志pdf,省志,市志,府志,通志
+author: 中国县志大全
+language: zh-CN
 timezone: ''
 
 # URL
 ## Set your site url here. For example, if you use GitHub Page, set url as 'https://username.github.io/project'
-url: http://example.com
+url: https://xianzhidaquan.example.com
 permalink: :year/:month/:day/:title/
 permalink_defaults:
 pretty_urls:
@@ -96,7 +96,7 @@ ignore:
 # Extensions
 ## Plugins: https://hexo.io/plugins/
 ## Themes: https://hexo.io/themes/
-theme: argon
+theme: xianzhi
 
 # Deployment
 ## Docs: https://hexo.io/docs/one-command-deployment

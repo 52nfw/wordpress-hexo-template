@@ -1,0 +1,17 @@
+<div id="mainNav">
+  <ul class="nav wrap">
+    <% page.siteData.nav.forEach(function(item){ %>
+    <li class="<%= page.navKey === item.key ? 'cur' : '' %><%= item.children ? ' hasSub' : '' %>">
+      <a href="<%- url_for(item.url) %>"><%= item.name %></a>
+      <% if (item.children) { %>
+      <ul>
+        <% item.children.forEach(function(sub){ %>
+        <li class="<%= page.navKey === sub.key ? 'cur' : '' %>"><a href="<%- url_for(sub.url) %>"><%= sub.name %></a></li>
+        <% }); %>
+      </ul>
+      <% } %>
+    </li>
+    <% }); %>
+    <div class="clear"></div>
+  </ul>
+</div>

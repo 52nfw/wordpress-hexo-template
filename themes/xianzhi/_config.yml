@@ -1,0 +1,24 @@
+# 县志站模板（xianzhi）
+# 站点文案与目录数据均在 source/_data/xianzhi/*.json 中维护，此处只放渲染参数。
+
+# 列表每页条数
+page_size: 20
+# 首页「县志展示」条数（4 的倍数，一行 4 个）
+home_featured: 16
+# 首页「新闻中心」条数
+home_news: 12
+
+# 首页幻灯片（可增删，图片放 themes/xianzhi/source/images/）
+slides:
+  - image: /images/slide-1.svg
+    title: 全国县志 · 一县一志
+    url: /product_category/
+  - image: /images/slide-2.svg
+    title: 旧志影印 · 版面如初
+    url: /product_category/
+  - image: /images/slide-3.svg
+    title: 代查代找 · 一个工作日回复
+    url: /contact/
+
+# 是否显示右侧浮动客服
+online_service: true

@@ -1,0 +1,19 @@
+---
+layout: layout
+---
+<div class="wrap mb">
+  <%- partial('_partial/sidebar_article') %>
+  <div id="pageIn">
+    <%- partial('_partial/breadcrumb') %>
+    <div id="article">
+      <h1><%= page.item.title %></h1>
+      <div class="info">发布时间：<%= page.item.date %>　点击数：<%= page.item.views %></div>
+      <div class="content"><%- page.item.content %></div>
+      <div class="pager">
+        <% if (page.prevArticle) { %><a href="<%- url_for('/article/' + page.prevArticle.id + '/') %>">上一篇：<%= page.prevArticle.title %></a><% } %>
+        <% if (page.nextArticle) { %>&nbsp;&nbsp;<a href="<%- url_for('/article/' + page.nextArticle.id + '/') %>">下一篇：<%= page.nextArticle.title %></a><% } %>
+      </div>
+    </div>
+  </div>
+  <div class="clear"></div>
+</div>

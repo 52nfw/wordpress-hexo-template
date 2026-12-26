@@ -1,0 +1,15 @@
+<div id="footer">
+  <div class="wrap">
+    <div class="footNav">
+      <a href="<%- url_for('/about/') %>">关于本站</a><i>|</i>
+      <a href="<%- url_for('/product_category/') %>">县志下载</a><i>|</i>
+      <a href="<%- url_for('/notice/') %>">下载须知</a><i>|</i>
+      <a href="<%- url_for('/contact/') %>">联系我们</a><i>|</i>
+      <a href="<%- url_for('/search/') %>">站内检索</a>
+    </div>
+    <div class="copyRight">
+      <%= page.siteData.copyright %>
+      <% if (page.siteData.beian) { %>&nbsp;&nbsp;<%= page.siteData.beian %><% } %>
+    </div>
+  </div>
+</div>

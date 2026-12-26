@@ -1,0 +1,13 @@
+<% page.items.forEach(function(p, i){ %>
+<dl class="<%= (i % 2 === 1) ? 'last' : '' %>">
+  <dt>
+    <a href="<%- url_for('/product/' + p.id + '/') %>"><img src="<%- url_for(p.cover) %>" alt="<%= p.name %>PDF下载" width="133" height="133" loading="lazy"></a>
+  </dt>
+  <dd>
+    <p class="name"><a href="<%- url_for('/product/' + p.id + '/') %>" title="<%= p.title %>"><%= p.name %>PDF下载</a></p>
+    <p class="brief"><%= p.summary %></p>
+    <p class="price">价格：<span class="price">￥<%= p.price %> 元</span></p>
+    <p><a href="<%- url_for('/product/' + p.id + '/') %>" class="btn">购买咨询</a></p>
+  </dd>
+</dl>
+<% }); %>
