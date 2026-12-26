@@ -44,6 +44,20 @@
     [].forEach.call(items, function (li) {
       li.addEventListener('mouseenter', function () { li.classList.add('hover'); });
       li.addEventListener('mouseleave', function () { li.classList.remove('hover'); });
+      var t = li.querySelector('.subToggle');
+      if (!t) return;
+      // 小屏：点箭头展开子栏目，父级链接仍可点击进入栏目首页
+      function toggle(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var willOpen = !li.classList.contains('open');
+        [].forEach.call(document.querySelectorAll('#mainNav li.open'), function (o) { o.classList.remove('open'); });
+        li.classList.toggle('open', willOpen);
+      }
+      t.addEventListener('click', toggle);
+      t.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') toggle(e);
+      });
     });
   }
 

@@ -10,14 +10,17 @@ home_news: 12
 
 # 首页幻灯片（可增删，图片放 themes/xianzhi/source/images/）
 slides:
-  - image: /images/slide-1.svg
-    title: 全国县志 · 一县一志
+  - title: 县志 · 一县一志
+    desc: 按省市分类收录历代县志、州志、府志与乡土志 PDF 影印本，支持按地名检索与样张核对。
+    btn: 浏览县志目录
     url: /product_category/
-  - image: /images/slide-2.svg
-    title: 旧志影印 · 版面如初
-    url: /product_category/
-  - image: /images/slide-3.svg
-    title: 代查代找 · 一个工作日回复
+  - title: 旧志影印 · 版面如初
+    desc: 按原书逐页扫描，保留原书的目录、卷次与图版，可放大查看、按需打印。
+    btn: 查看影印说明
+    url: /about/
+  - title: 代查代找 · 一个工作日回复
+    desc: 站内未收录的志书，可提供书名、纂修者或年代，由客服代查后回复。
+    btn: 联系客服
     url: /contact/
 
 # 是否显示右侧浮动客服

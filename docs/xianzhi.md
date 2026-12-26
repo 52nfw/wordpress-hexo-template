@@ -54,7 +54,8 @@ scripts/xianzhi_generator.js    # 生成所有页面 + search-index.json + sitem
 source/_data/xianzhi/           # 站点数据（见第 3 节）
 source/images/cover/            # 书目封面占位图（SVG，程序生成）
 tools/
-  scrape_catalog.py             # 采集书目著录字段（可选，用于扩充目录）
+  scrape_full.py                # 全量采集：列表 → 详情著录 → 封面原图（--step 断点续跑）
+  scrape_catalog.py             # 早期版本，按分类前若干页采集（保留备用）
   build_seed_data.py            # 著录 → products.json + 封面
   build_content.py              # 站点文案 / 单页 / 资讯 / 幻灯片配置
 ```
@@ -90,7 +91,7 @@ tools/
 
 `meta` 的键名会原样出现在详情页的著录信息块里，键的顺序即显示顺序；空值自动隐藏该行。想加「页数」「册数」「版本」等字段，直接在 `meta` 里加键即可，无需改模板。
 
-`intro` 是详情页的介绍段落数组。当前是模板化文案（由书名、省份、年份生成），可在 `tools/build_seed_data.py` 的 `intro_paras()` 里改，或直接改 JSON。
+`intro` 是详情页的介绍段落数组（4 段：版本著录 / 内容范围 / 用途 / 电子版说明），由 `tools/build_seed_data.py` 生成，规则见「4.3 详情页文案」。
 
 ### 3.2 `categories.json`
 
@@ -119,7 +120,7 @@ tools/
 | 要做的事 | 改哪里 |
 | --- | --- |
 | 改站名、公告、客服号、备案号 | `source/_data/xianzhi/site.json` |
-| 加一部书目 | 往 `products.json` 加一条，封面放 `source/images/cover/<id>.svg`（或 jpg/png） |
+| 加一部书目 | 往 `products.json` 加一条（或改 `products.raw.json` 后重跑 `tools/build_seed_data.py`），封面放 `source/images/cover/<id>.jpg` |
 | 换真实封面 | 见「4.1 接入自己的封面图」 |
 | 加一个省份 | `categories.json` 加一条，再放书目 |
 | 发一篇资讯 | `articles.json` 加一条 |
@@ -136,12 +137,12 @@ npm run server                     # 本地预览 http://localhost:4000
 
 ### 4.1 封面图
 
-仓库内 998 张封面已经是从源站抓取的**原图**（`tools/fetch_covers.py`），并统一处理成两个尺寸：
+仓库内 10,525 张封面全部来自源站原图（`tools/scrape_full.py --step cover` 抓取），统一处理成两个尺寸：
 
 | 用途 | 路径 | 规格 |
 | --- | --- | --- |
-| 详情页 | `source/images/cover/<id>.jpg` | 长边 ≤ 420px，JPEG q78，约 25KB |
-| 列表/检索缩略图 | `source/images/cover/thumb/<id>.jpg` | 140×140 白底正方，约 7KB |
+| 详情页 | `source/images/cover/<id>.jpg` | 长边 ≤ 320px，JPEG q74，约 15KB |
+| 列表/检索缩略图 | `source/images/cover/thumb/<id>.jpg` | 135×135 白底正方，约 4KB |
 
 原图缓存在 `covers_raw/`（已 gitignore，不进仓库也不发布），需要重新生成成品时：
 
@@ -188,13 +189,32 @@ SEO 相关产物一览（都由 `scripts/xianzhi_generator.js` 生成）：
 | --- | --- | --- |
 | 唯一 title | 每页 `<title>` | 格式：`内容_细分_站名`，书名超 26 字截断 |
 | description | 每页 | 书目按著录字段拼；文章取正文首句；栏目带真实条数 |
-| keywords | 每页 | 书目取书名/省份/出版社；文章取正文词；不堆砌站外词 |
+| keywords | 每页 | 只保留该页正文里真实出现过的词（书目取书名/省份/版本/纂修者，文章取 jieba 抽词结果），生成时按正文子串校验，堆不进去站外词 |
 | canonical | 每页 | `site.json` 的 `canonical` + 页面路径 |
 | rel prev/next | 分页 | 帮助爬虫理解列表分页 |
 | Open Graph / Twitter | 每页 | 分享卡片，含 `og:image` |
 | JSON-LD | 每页 | WebSite+SearchAction、BreadcrumbList、Book+Offer、Article、CollectionPage |
 | robots.txt | `/robots.txt` | 屏蔽 `/search/`，声明 sitemap |
-| sitemap.xml | `/sitemap.xml` | 2927 条，书目/文章带 `lastmod` |
+| sitemap.xml | `/sitemap.xml` | 13,408 条（书目 10,525 + 文章 1,641 + 列表/单页），带 `lastmod` |
+
+## 4.3 详情页文案
+
+`tools/build_seed_data.py` 只使用源站著录字段（版本、卷数、册数、作者、编纂单位、出版社、丛书、出版时间、大小、清晰度、完整性）和书名、所属分类来组织 4 段文案，不编造内容提要、不臆断史料价值：
+
+1. **版本著录段**：`《书名》+ 版本 + 卷数 + 纂修者 + 编纂单位 + 出版社/年份`。书名里已经出现过的信息自动去重（`appears()`）；源站把出版社填进「丛书」、把机构填进「作者」的，按字面判断改写为「XX出版」「XX编」。
+2. **内容范围段**：按志书类型（县志/州志/府志/厅志/市志/区志/乡镇志/乡土志/专业志/文物图集/宗教资料/合编）给不同的门类措辞，地名从书名里提取（`乾隆无极县志…` → `无极县`），再按版本年代（明刻本/清刻本/民国印本/新编志书）补一句记事时限。
+3. **用途段**：按类型区分（志书 / 专业志 / 图集与宗教资料 / 合编），只讲可查什么，不作价值判断。
+4. **电子版段**：格式、页数、大小、清晰度、完整性 + 阅读与打印说明 + 缺页核对提示。
+
+变体选取用 `V(pid, salt, options)`（`(id*131 + salt*37) % n`），同一部书每次生成结果一致，可复现；不同书之间措辞分散，不会整屏雷同。
+
+## 4.4 响应式与移动端
+
+- 断点：`1024px`（侧栏与两列改单列）、`640px`（手机）。样式集中在 `themes/xianzhi/source/css/style.css` 末尾两个 `@media`。
+- 首页幻灯片改为 HTML 文本 + CSS 渐变（原来的文案烤在 SVG 里，小屏会被 `background-size: cover` 裁掉），`sTitle/sDesc/sBtn` 随断点缩放。
+- 主导航二级菜单在小屏折叠，`nav.ejs` 里的 `.subToggle` 是独立按钮（`site.js` 的 `initNav()` 处理），父级链接仍可正常进入栏目页。
+- 公告条小屏改为两行静态文本（不再用跑马灯裁切）；商品卡片标题 `-webkit-line-clamp: 2`；详情页封面 `max-width: 250px`；正文图片 `max-width:100%`、表格横向滚动。
+- 自查方式：本地起静态服务后用一个 390px 定宽的 iframe 页面套各模板页，直接截图比对（`python3 -m http.server 4101 --directory public`）。
 
 ## 5. 采集脚本（可选）
 

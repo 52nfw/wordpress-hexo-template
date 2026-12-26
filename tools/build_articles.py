@@ -52,11 +52,14 @@ def localize_images(html, aid):
             ext = ".jpg"
         name = f"{aid}_{n[0]}{ext}"
         path = os.path.join(IMG_DIR, name)
-        if not os.path.exists(path):
+        if not os.path.exists(path) or os.path.getsize(path) < 1500:
             try:
-                open(path, "wb").write(get(url))
+                data = get(url)
             except Exception:
                 return ""
+            if len(data) < 1500:      # 空图/坏图直接丢弃，避免页面出现碎图标
+                return ""
+            open(path, "wb").write(data)
         rel = f"/images/article/{name}"
         if first is None:
             first = rel

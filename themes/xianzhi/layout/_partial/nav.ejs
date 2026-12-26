@@ -4,6 +4,7 @@
     <li class="<%= page.navKey === item.key ? 'cur' : '' %><%= item.children ? ' hasSub' : '' %>">
       <a href="<%- url_for(item.url) %>"><%= item.name %></a>
       <% if (item.children) { %>
+      <span class="subToggle" role="button" tabindex="0" aria-label="展开<%= item.name %>子栏目"></span>
       <ul>
         <% item.children.forEach(function(sub){ %>
         <li class="<%= page.navKey === sub.key ? 'cur' : '' %>"><a href="<%- url_for(sub.url) %>"><%= sub.name %></a></li>

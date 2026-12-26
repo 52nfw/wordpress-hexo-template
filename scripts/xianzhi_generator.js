@@ -205,18 +205,62 @@ function productDesc(p) {
 }
 
 function productKeywords(p, catName) {
+  // 只输出在该页正文里真实出现过的词，避免堆与内容无关的搜索词
   const m = p.meta || {};
-  return uniq([
+  const text = [
     p.name,
-    `${p.name}PDF下载`,
-    `${p.province}县志`,
-    `${p.province}地方志`,
+    p.title,
+    p.province,
     catName,
+    p.type,
+    p.summary,
+    Object.keys(m).join(' '),
+    Object.values(m).join(' '),
+    (p.intro || []).join(' ')
+  ]
+    .filter(Boolean)
+    .join(' ');
+  const cands = [
+    p.name,
+    String(p.name || '').replace(/\s+/g, ''),
+    `${p.name}PDF下载`,
+    p.province,
+    catName,
+    p.type,
+    m['版本'],
+    m['记事年代'],
+    m['记事起止'],
+    m['作者'],
+    m['编纂单位'],
     m['出版社'],
-    m['作者']
-  ])
-    .slice(0, 6)
-    .join(',');
+    'PDF下载',
+    '电子影印本',
+    '地方志'
+  ];
+  const out = [];
+  cands.forEach((c) => {
+    const k = String(c || '').trim();
+    if (!k || k.length > 30) return;
+    if (out.indexOf(k) >= 0) return;
+    if (text.indexOf(k) >= 0) out.push(k);
+  });
+  return out.slice(0, 6).join(',');
+}
+
+/**
+ * 文章关键词：去掉被更长关键词包含的碎片（例如「大湾」包含于「粤港澳大湾区」），
+ * 并按长度优先，最多 8 个；关键词都来自正文 jieba 抽词结果。
+ */
+function articleKeywords(a) {
+  const list = (a.keywords || []).slice().sort((x, y) => y.length - x.length);
+  const out = [];
+  list.forEach((k) => {
+    if (!k || k.length < 2) return;
+    if (out.some((o) => o.indexOf(k) >= 0 || k.indexOf(o) >= 0)) return;
+    out.push(k);
+  });
+  const finalList = out.length ? out : [a.title];
+  return finalList.slice(0, 8).join(',');
 }
 
 /** 截断过长的书名，避免 title 被搜索引擎截掉后半段 */
@@ -577,7 +621,7 @@ hexo.extend.generator.register('xianzhi', function (locals) {
       data: Object.assign({}, base, {
         navKey: a.category_id === 1 ? 'a-1' : 'a-2',
         meta_title: `${clip(a.title, 30)}_${cat.name}_${siteData.name}`,
-        meta_keywords: (a.keywords && a.keywords.length ? a.keywords : [a.title]).join(','),
+        meta_keywords: articleKeywords(a),
         meta_description: a.desc,
         canonical: url,
         ogType: 'article',

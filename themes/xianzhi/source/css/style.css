@@ -172,26 +172,51 @@ a:hover { text-decoration: underline; color: #c70d0e; }
 }
 
 /* ---------- 幻灯片 ---------- */
-.slideShow { position: relative; margin: 0 auto 10px; overflow: hidden; background: #e9e9e9; }
-.slideShow .slides { position: relative; height: 350px; }
-.slideShow .slides li {
+.slideShow { position: relative; margin: 0 auto 10px; overflow: hidden; background: #22302c; }
+.slideShow .slides { position: relative; height: 320px; }
+.slideShow .slides li { position: absolute; inset: 0; opacity: 0; transition: opacity .5s ease; }
+.slideShow .slides li.active { opacity: 1; z-index: 2; }
+.slideShow .slides li.s1 { background: linear-gradient(115deg, #1b312c 0%, #33544a 58%, #1a2422 100%); }
+.slideShow .slides li.s2 { background: linear-gradient(115deg, #2b2519 0%, #574733 58%, #231d15 100%); }
+.slideShow .slides li.s3 { background: linear-gradient(115deg, #1b2431 0%, #2f4560 58%, #151c24 100%); }
+.slideShow .slides li::after {
+  content: "";
   position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity .6s ease;
-  background-repeat: no-repeat;
-  background-position: center center;
-  background-size: cover;
+  right: 48px;
+  top: 34px;
+  width: 168px;
+  height: 168px;
+  border: 1px solid rgba(216, 199, 154, .2);
+  transform: rotate(9deg);
 }
-.slideShow .slides li.active { opacity: 1; }
-.slideShow .slides li a { display: block; height: 350px; }
+.slideShow .slides li a { position: relative; display: block; height: 320px; text-decoration: none; }
+.slideShow .slideTx {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  padding: 0 56px;
+  box-sizing: border-box;
+  transform: translateY(-50%);
+  z-index: 3;
+}
+.slideShow .sTitle {
+  display: block;
+  font-family: "Songti SC", "SimSun", serif;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: #f4ecda;
+}
+.slideShow .sDesc { display: block; margin-top: 12px; max-width: 640px; font-size: 14px; line-height: 1.85; color: #c6d1c9; }
+.slideShow .sBtn { display: inline-block; margin-top: 18px; padding: 7px 20px; border: 1px solid rgba(216, 199, 154, .6); color: #e7d9b6; font-size: 13px; }
+.slideShow .slides li a:hover .sBtn { background: rgba(216, 199, 154, .16); color: #fff5dd; }
 .slideShow .arrows a {
   position: absolute;
-  top: 50%;
-  margin-top: -20px;
-  width: 40px;
-  height: 40px;
-  line-height: 38px;
+  bottom: 26px;
+  width: 34px;
+  height: 34px;
+  line-height: 32px;
   text-align: center;
   color: #fff;
   font-size: 22px;
@@ -200,8 +225,8 @@ a:hover { text-decoration: underline; color: #c70d0e; }
   text-decoration: none;
 }
 .slideShow .arrows a:hover { background: rgba(50, 50, 50, .6); color: #fff; }
-.slideShow .arrows .prev { left: 20px; }
-.slideShow .arrows .next { right: 20px; }
+.slideShow .arrows .prev { right: 64px; }
+.slideShow .arrows .next { right: 22px; }
 .slideShow .dots {
   position: absolute;
   bottom: 10px;
@@ -222,6 +247,8 @@ a:hover { text-decoration: underline; color: #c70d0e; }
 }
 .slideShow .dots a.active { background: #fff; }
 
+#mainNav .subToggle { display: none; }
+
 /* ---------- 通用区块标题 ---------- */
 .incBox { margin-bottom: 15px; }
 .incBox h3, .treeBox h3 {
@@ -240,8 +267,9 @@ a:hover { text-decoration: underline; color: #c70d0e; }
 .recommendProduct li {
   float: left;
   width: 137px;
-  height: 200px;
-  margin-right: 17px;
+  height: auto;
+  min-height: 202px;
+  margin: 0 17px 14px 0;
   text-align: center;
 }
 .recommendProduct li.clearBorder { margin-right: 0; }
@@ -253,7 +281,14 @@ a:hover { text-decoration: underline; color: #c70d0e; }
   overflow: hidden;
 }
 .recommendProduct .img img { width: 135px; height: 135px; object-fit: contain; background: #fff; }
-.recommendProduct .name { height: 34px; overflow: hidden; line-height: 17px; }
+.recommendProduct .name {
+  height: 34px;
+  overflow: hidden;
+  line-height: 17px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
 .recommendProduct .name a { color: #333; }
 .recommendProduct .price { padding-top: 2px; }
 
@@ -344,7 +379,16 @@ a:hover { text-decoration: underline; color: #c70d0e; }
 .productList dd { float: left; width: 195px; padding: 8px 0 0 15px; }
 .productList .name { height: 36px; overflow: hidden; line-height: 18px; }
 .productList .name a { color: #333; font-weight: bold; }
-.productList .brief { color: #999; padding-top: 4px; height: 42px; overflow: hidden; line-height: 18px; }
+.productList .brief {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  height: 36px;
+  overflow: hidden;
+  color: #999;
+  padding-top: 4px;
+  line-height: 18px;
+}
 .productList .price { padding: 2px 0 8px; }
 
 /* ---------- 分页 ---------- */
@@ -599,38 +643,100 @@ a:hover { text-decoration: underline; color: #c70d0e; }
 }
 
 @media (max-width: 640px) {
-  #header .logo img { height: 40px; }
-  #header .search { float: none; margin: 0 0 12px; }
+  #header { padding: 12px 0 0; }
+  #header .logo img { height: 38px; }
+  #header .search { float: none; margin: 0 0 10px; }
   #header .search .searchBox { width: 100%; }
   #header .search .searchBox .keyword { width: calc(100% - 40px); }
+  #topBar { text-align: right; font-size: 12px; }
+  #topBar a { margin-left: 10px; }
   #mainNav { height: auto; }
   #mainNav .nav { display: flex; flex-wrap: wrap; }
-  #mainNav li { flex: 1 1 33.33%; }
-  #mainNav li > a { padding: 0 4px; border-bottom: 1px solid #f4f4f4; font-size: 13px; }
-  #mainNav li ul { position: static; display: block; border-top: 0; }
+  #mainNav li { flex: 1 1 33.33%; position: relative; }
+  #mainNav li > a { padding: 0 4px; border-bottom: 1px solid #f4f4f4; font-size: 13px; text-align: center; }
+  /* 二级菜单改为点击展开，避免常驻占屏 */
+  #mainNav li.hasSub > a { padding-right: 16px; }
+  #mainNav .subToggle {
+    position: absolute;
+    right: 0;
+    top: 0;
+    display: block;
+    width: 26px;
+    height: 100%;
+    text-align: center;
+    line-height: 38px;
+    font-size: 11px;
+    color: #999;
+    cursor: pointer;
+  }
+  #mainNav .subToggle::after { content: "▾"; }
+  #mainNav li.open .subToggle::after { content: "▴"; }
+  #mainNav li ul { position: static; display: none; border-top: 0; box-shadow: none; background: #fafafa; }
+  #mainNav li.open > ul { display: block; }
   #mainNav li ul li { border: 0; }
-  #mainNav li ul li a { padding-left: 14px; height: 26px; line-height: 26px; font-size: 12px; }
-  .slideShow .slides, .slideShow .slides li a { height: 180px; }
-  .noticeBar { height: 38px; line-height: 38px; }
-  .noticeBar .marquee span { font-size: 13px; }
+  #mainNav li ul li a { padding-left: 0; height: 28px; line-height: 28px; font-size: 12px; text-align: center; }
+  .slideShow .slides, .slideShow .slides li a { height: 168px; }
+  .slideShow .slideTx { padding: 0 16px; }
+  .slideShow .sTitle { font-size: 19px; letter-spacing: 1px; }
+  .slideShow .sDesc {
+    margin-top: 8px;
+    font-size: 12px;
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .slideShow .sBtn { margin-top: 10px; padding: 4px 12px; font-size: 12px; }
+  .slideShow .slides li::after { display: none; }
+  .slideShow .arrows { display: none; }
+  .recommendProduct li { min-height: 0; }
+  /* 小屏公告改为两行静态文本，长句不再被裁掉 */
+  .noticeBar { height: auto; line-height: 20px; padding: 6px 10px; font-size: 12px; white-space: normal; }
+  .noticeBar .marquee { height: auto; overflow: visible; }
+  .noticeBar .marquee span { display: block; white-space: normal; font-size: 12px; line-height: 20px; animation: none; padding-left: 0; }
+  .noticeBar .marquee span::after { content: none; }
+  .urHere { line-height: 30px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .urHere b { margin: 0 4px; }
   .recommendProduct li { width: 47%; margin-right: 6%; height: auto; margin-bottom: 14px; }
   .recommendProduct li:nth-child(2n) { margin-right: 0; }
   .recommendProduct li.clearBorder { margin-right: 6%; }
   .recommendProduct .img { height: auto; }
   .recommendProduct .img img { width: 100%; height: auto; }
   .productList { padding-top: 10px; }
-  .productList dl { float: none; width: auto; height: auto; margin: 0 0 18px; overflow: hidden; padding-bottom: 14px; border-bottom: 1px dotted #e0e0e0; }
-  .productList dt { width: 110px; }
-  .productList dt a, .productList dt img { width: 106px; height: 106px; }
-  .productList dd { width: auto; padding: 0 0 0 122px; }
-  #product .productImg img { width: 100%; }
-  #product .productInfo h1 { font-size: 16px; }
-  #articleList dt { width: auto; padding-right: 70px; }
-  #articleList dd { width: auto; padding-right: 70px; }
-  #articleList .numDate { width: 62px; }
+  .productList dl { float: none; width: auto; height: auto; margin: 0 0 14px; overflow: hidden; padding: 0 0 14px; border-bottom: 1px dotted #e0e0e0; }
+  .productList dt { width: 100px; }
+  .productList dt a, .productList dt img { width: 96px; height: 96px; }
+  .productList dd { width: auto; padding: 0 0 0 112px; }
+  .productList dd h3, .productList dd h2 { font-size: 14px; line-height: 1.5; }
+  #product .productImg { text-align: center; }
+  #product .productImg img { width: auto; max-width: 250px; max-height: 330px; }
+  #product .productInfo { padding-top: 14px; }
+  #product .productInfo h1 { font-size: 16px; line-height: 1.5; }
+  #product .productInfo ul li { font-size: 13px; line-height: 24px; }
+  #product .productContent .intro { font-size: 14px; line-height: 1.9; }
+  #product .productContent .bookMeta { padding: 12px; font-size: 13px; line-height: 24px; }
+  #articleList dl { padding: 14px 0; }
+  #articleList dt { width: auto; padding-right: 62px; font-size: 15px; line-height: 1.5; }
+  #articleList dd { width: auto; padding-right: 62px; font-size: 12px; }
+  #articleList .numDate { width: 56px; }
+  #articleList .numDate b { font-size: 18px; }
+  #article .artBanner { height: 96px; padding: 0 16px; }
+  #article .artBanner h2 { font-size: 18px; }
+  #article .artBanner p { font-size: 12px; margin-top: 4px; }
+  #article h1, #page h1 { font-size: 18px; line-height: 1.55; }
+  #article .meta { font-size: 12px; }
+  #article .content, #page .content { font-size: 14px; line-height: 1.95; }
+  #article .content img, #page .content img { max-width: 100%; height: auto; }
+  #article .content table, #page .content table { display: block; width: 100%; overflow-x: auto; }
+  #article .content pre, #page .content pre { overflow-x: auto; }
+  .artTags a { font-size: 12px; margin: 0 6px 8px 0; }
+  .relatedList li { font-size: 13px; line-height: 1.6; }
   #searchForm .searchBox { width: 100%; }
   #searchForm .searchBox .keyword { width: calc(100% - 40px); }
+  .pager { text-align: center; line-height: 26px; font-size: 13px; }
   #onlineService { display: none; }
-  #footer { padding: 20px 0; }
+  #footer { padding: 18px 0; font-size: 12px; line-height: 22px; }
   #footer .footNav i { margin: 0 6px; }
+  #footer .footNav { line-height: 26px; }
 }
