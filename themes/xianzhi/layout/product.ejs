@@ -7,7 +7,7 @@ layout: layout
     <%- partial('_partial/breadcrumb') %>
     <div id="product">
       <div class="productImg">
-        <a href="<%- url_for(page.p.cover) %>" target="_blank"><img src="<%- url_for(page.p.cover) %>" alt="<%= page.p.name %>PDF下载" width="300"></a>
+        <a href="<%- url_for(page.p.cover) %>" target="_blank"><img id="coverImg" src="<%- url_for(page.p.cover) %>"<% if (page.p.coverOrigin) { %> data-origin="<%= page.p.coverOrigin %>"<% } %> alt="<%= page.p.name %>PDF下载" width="300" fetchpriority="high"></a>
       </div>
       <div class="productInfo">
         <h1><%= page.p.name %>PDF下载</h1>

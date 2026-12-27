@@ -286,3 +286,16 @@ python3 tools/import_covers.py --src ~/covers
 ## 4.8 静态资源缓存与指纹
 
 `scripts/asset_version.js` 在 `before_generate` 里对 `style.css`、`site.js` 取 MD5 前 8 位写入 `config.asset_v`，模板引用为 `/css/style.css?v=119b7f57`。配合 `edgeone.json` 的 `/css/*`、`/js/*` 一年 `immutable`，改版后地址变化自然失效，不会让老访客卡在旧样式上。
+
+## 4.9 详情页配图与图床策略（2026-12-27）
+
+源站每个产品页的「县志介绍」里会有 0–3 张独有扫描图（`images/upload/image/<日期>/<文件>.jpg`），另有一张全站公用图（`20260619/20260619140640_98713.jpg`，已从正文剔除）。抓取链路：`tools/scrape_content.py`（抓正文 HTML，只留 p/br/strong/img）→ `tools/merge_content.py`（合并 + 图片地址映射）→ `scripts/xianzhi_generator.js` 注入 `page.content`。
+
+图床现状（重要）：
+
+- 2026-12-27 起，superbed/imgdb **新上传文件**（`pic1/pic2.imgdb.cn/i/<id>.jpg` → `files.superbed.cn/proxy/<hash>`）大面积返回 `HTTP 524`（`server: envoy`，body 空，耗时约 15.8s）；同一账号早前上传的老文件仍有 200。用"不带 categories 上传一张测试图"复现，同样 524，说明与相册无关，是图床侧存储/代理异常。
+- 因此当前策略：**详情页正文与封面默认使用源站地址**（实测单图 0.85–1.0s，~100–140KB），图床地址保留在数据里：
+  - 正文 `<img src="<源站>" data-cdn="<图床>">`（`CONTENT_PREFER_CDN=1` 重跑 merge 可切回图床优先）；
+  - 封面 `products.json` 的 `cover/thumb` 由生成器换成 `source_thumb`，原图床地址存 `coverCdn`（`USE_CDN_COVER=1` 可切回）。
+- 兜底脚本：`layout.ejs` 里有一行内联捕获阶段监听，任何带 `data-origin` 的 `<img>` 加载失败即换到 `data-origin`，用于图床优先模式下自动回退源站。
+- 图床恢复后的收尾：`python3 tools/upload_content.py --workers 48`（断点文件 `content_img_urls.json`，已传 6,450/12,540）→ `CONTENT_PREFER_CDN=1 python3 tools/merge_content.py` → 生成 → 推送。

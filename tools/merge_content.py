@@ -16,6 +16,10 @@ RAW = os.path.join(DATA, "content.raw.jsonl")
 MAP = os.path.join(DATA, "content_img_urls.json")
 OUT = os.path.join(DATA, "product_content.json")
 
+# 图床（superbed/imgdb）2026-12-27 起新上传文件大面积返回 524，默认先用源站地址保证必现；
+# 图床恢复后把环境变量 CONTENT_PREFER_CDN=1 置上重跑本脚本即可切回图床地址。
+PREFER_CDN = os.environ.get("CONTENT_PREFER_CDN") == "1"
+
 
 def plain_len(html):
     t = re.sub(r"<[^>]+>", "", html)
@@ -50,10 +54,15 @@ def main():
             nonlocal unmapped
             src = m.group(1)
             url = imgs_map.get(src)
-            if url:
-                return f'<img src="{url}" alt="" loading="lazy">'
+            if url and url != src:
+                # 图床暂时不可用（524）：默认用源站地址保证必现，图床地址留作 data-cdn
+                if PREFER_CDN:
+                    return ('<img src="%s" data-origin="%s" alt="" loading="lazy">'
+                            % (url, src.replace('"', '&quot;')))
+                return ('<img src="%s" data-cdn="%s" alt="" loading="lazy">'
+                        % (src, url))
             unmapped += 1
-            return f'<img src="{src}" alt="" loading="lazy">'
+            return '<img src="%s" alt="" loading="lazy">' % src
 
         html = re.sub(r'<img[^>]+src="([^"]+)"[^>]*>', fix, html)
         out[str(pid)] = {"html": html, "len": plain_len(html), "imgs": r.get("imgs", [])}

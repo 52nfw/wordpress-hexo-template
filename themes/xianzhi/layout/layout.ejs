@@ -39,6 +39,7 @@
   <%- partial('_partial/footer') %>
   <%- partial('_partial/onlineservice') %>
 </div>
+<script>document.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG'&&t.dataset&&t.dataset.origin&&t.src!==t.dataset.origin){var o=t.dataset.origin;t.removeAttribute('data-origin');t.src=o;}},true);</script>
 <script src="<%- url_for('/js/site.js') %>?v=<%= config.asset_v %>"></script>
 </body>
 </html>

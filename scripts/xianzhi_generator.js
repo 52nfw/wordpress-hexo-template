@@ -41,7 +41,7 @@ function readData(hexo) {
     const f = path.join(dir, name);
     return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {};
   };
-  return {
+  const data = {
     site: read('site.json'),
     categories: read('categories.json'),
     products: read('products.json'),
@@ -50,6 +50,27 @@ function readData(hexo) {
     pages: read('pages.json'),
     productContent: optional('product_content.json')
   };
+
+  // 封面图床地址 → 源站封面（图床 524/失效时前端 onerror 回退用）
+  const rawProducts = optional('products.raw.json');
+  const srcThumb = {};
+  (Array.isArray(rawProducts) ? rawProducts : []).forEach((r) => {
+    if (r && r.id && r.source_thumb) srcThumb[String(r.id)] = r.source_thumb;
+  });
+  data.products.forEach((p) => {
+    const o = srcThumb[String(p.id)];
+    if (o && p.cover && /imgdb\.cn/.test(p.cover)) {
+      p.coverCdn = p.cover;
+      p.coverOrigin = o;
+      // 图床新文件 524：默认封面走源站地址；USE_CDN_COVER=1 可切回图床
+      if (process.env.USE_CDN_COVER !== '1') {
+        if (p.cover) p.cover = o;
+        if (p.thumb) p.thumb = o;
+      }
+    }
+  });
+
+  return data;
 }
 
 function pageUrl(base, n) {

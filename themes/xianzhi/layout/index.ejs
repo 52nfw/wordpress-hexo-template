@@ -33,7 +33,7 @@ layout: layout
       <ul class="recommendProduct">
         <% page.featured.forEach(function(p, i){ %>
         <li class="<%= ((i + 1) % 4 === 0) ? 'clearBorder' : '' %>">
-          <p class="img"><a href="<%- url_for('/product/' + p.id + '/') %>"><img src="<%- url_for(p.thumb || p.cover) %>" alt="<%= p.name %>PDF下载" width="135" height="135" loading="lazy"></a></p>
+          <p class="img"><a href="<%- url_for('/product/' + p.id + '/') %>"><img src="<%- url_for(p.thumb || p.cover) %>"<% if (p.coverOrigin) { %> data-origin="<%= p.coverOrigin %>"<% } %> alt="<%= p.name %>PDF下载" width="135" height="135" loading="lazy"></a></p>
           <p class="name"><a href="<%- url_for('/product/' + p.id + '/') %>" title="<%= p.title %>"><%= p.name %> PDF下载</a></p>
           <p class="price"><span class="price">￥<%= p.price %> 元</span></p>
         </li>
