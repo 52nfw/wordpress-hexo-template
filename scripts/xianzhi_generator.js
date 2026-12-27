@@ -62,8 +62,9 @@ function readData(hexo) {
     if (o && p.cover && /imgdb\.cn/.test(p.cover)) {
       p.coverCdn = p.cover;
       p.coverOrigin = o;
-      // 图床新文件 524：默认封面走源站地址；USE_CDN_COVER=1 可切回图床
-      if (process.env.USE_CDN_COVER !== '1') {
+      // 默认封面走图床（2026-12-28 已全量迁移），失败由前端 onerror 回退源站；
+      // 若图床再次故障，构建时加 USE_SOURCE_COVER=1 可整体切回源站地址
+      if (process.env.USE_SOURCE_COVER === '1') {
         if (p.cover) p.cover = o;
         if (p.thumb) p.thumb = o;
       }

@@ -16,9 +16,9 @@ RAW = os.path.join(DATA, "content.raw.jsonl")
 MAP = os.path.join(DATA, "content_img_urls.json")
 OUT = os.path.join(DATA, "product_content.json")
 
-# 图床（superbed/imgdb）2026-12-27 起新上传文件大面积返回 524，默认先用源站地址保证必现；
-# 图床恢复后把环境变量 CONTENT_PREFER_CDN=1 置上重跑本脚本即可切回图床地址。
-PREFER_CDN = os.environ.get("CONTENT_PREFER_CDN") == "1"
+# 2026-12-28：图床已恢复且 12,540 张配图全量上传完毕，默认用图床地址（失败由前端 onerror
+# 按 data-origin 回退源站）；图床再次故障时可设 CONTENT_PREFER_SOURCE=1 重跑本脚本切回源站。
+PREFER_CDN = os.environ.get("CONTENT_PREFER_SOURCE") != "1"
 
 
 def plain_len(html):
