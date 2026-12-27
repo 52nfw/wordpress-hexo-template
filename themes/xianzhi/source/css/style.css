@@ -443,6 +443,8 @@ a:hover { text-decoration: underline; color: #c70d0e; }
   border-bottom: 1px solid #cbd1d3;
 }
 #product .productContent .intro { padding: 15px 0; color: #666; line-height: 200%; font-size: 14px; }
+#product .productContent .rawIntro img { display: block; max-width: 100%; height: auto; margin: 12px auto; border: 1px solid #eee; background: #fff; }
+#product .productContent .rawIntro p:empty { display: none; }
 #product .productContent .intro p { margin-bottom: 12px; }
 #product .productContent .bookMeta {
   padding: 14px 16px;
@@ -893,6 +895,7 @@ a:hover { text-decoration: underline; color: #c70d0e; }
     border-radius: 4px;
   }
   #product .productContent .intro { font-size: 14px; line-height: 1.9; }
+  #product .productContent .rawIntro img { margin: 10px auto; }
   #product .productContent .intro p { margin-bottom: 10px; }
   #product .productContent .bookMeta { padding: 10px 12px; font-size: 13px; line-height: 24px; border-radius: 6px; }
   #product .productContent .tips { font-size: 13px; line-height: 1.8; }

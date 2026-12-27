@@ -37,13 +37,18 @@ const HOME_NEWS = 12;
 function readData(hexo) {
   const dir = path.join(hexo.base_dir, 'source', '_data', 'xianzhi');
   const read = (name) => JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
+  const optional = (name) => {
+    const f = path.join(dir, name);
+    return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {};
+  };
   return {
     site: read('site.json'),
     categories: read('categories.json'),
     products: read('products.json'),
     articles: read('articles.json'),
     articleCategories: read('article_categories.json'),
-    pages: read('pages.json')
+    pages: read('pages.json'),
+    productContent: optional('product_content.json')
   };
 }
 
@@ -497,6 +502,7 @@ hexo.extend.generator.register('xianzhi', function (locals) {
           { name: `${p.name}PDF下载` }
         ],
         p,
+        content: data.productContent[String(p.id)] || null,
         prevProduct: idx > 0 ? siblings[idx - 1] : null,
         nextProduct: idx >= 0 && idx < siblings.length - 1 ? siblings[idx + 1] : null
       })

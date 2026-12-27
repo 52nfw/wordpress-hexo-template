@@ -33,9 +33,20 @@ layout: layout
           <b><%= k %>：</b><%= page.p.meta[k] %><br>
           <% } }); %>
         </div>
+        <% if (page.content && page.content.html) { %>
+        <div class="intro rawIntro">
+          <%- page.content.html %>
+        </div>
+        <% if (page.content.len < 120) { %>
         <div class="intro">
           <% page.p.intro.forEach(function(t){ %><p><%= t %></p><% }); %>
         </div>
+        <% } %>
+        <% } else { %>
+        <div class="intro">
+          <% page.p.intro.forEach(function(t){ %><p><%= t %></p><% }); %>
+        </div>
+        <% } %>
         <div class="tips">
           <span class="kf"><strong>客服微信：<%= page.siteData.wechat %>（QQ同号）</strong></span><br>
           <span class="flow"><strong>交易流程：<%= page.siteData.flow.join(' → ') %></strong></span><br>
