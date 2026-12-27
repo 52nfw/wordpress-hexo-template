@@ -381,6 +381,15 @@ def intro_paras(pid, name, province, detail, meta):
     return [p1, p2, p3, p4]
 
 
+def load_remote_covers():
+    """图床映射：<id> -> 远端 URL。有映射时详情页直接用远端地址，构建产物里不再带大图。"""
+    path = os.path.join(ROOT, "source", "_data", "xianzhi", "cover_urls.json")
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
 def cover_svg(pid, name, province, bg):
     """仅在既无原图也无缩略图时兜底，避免列表出现空白。"""
     s = re.split(r"[\s（(]", name)[0][:8] or name[:8]
@@ -410,6 +419,8 @@ def main():
     have_raw = set()
     for f in os.listdir(COVERS_RAW) if os.path.isdir(COVERS_RAW) else []:
         have_raw.add(os.path.splitext(f)[0])
+
+    remote = load_remote_covers()
 
     products, fallback = [], 0
     for p in raw:
@@ -461,6 +472,9 @@ def main():
                 f.write(cover_svg(p["id"], name, province, "#7a2b28"))
             cover, thumb = f"/images/cover/{fn}", f"/images/cover/{fn}"
 
+        # 已上传图床的用远端大图（详情页），列表仍走本地缩略图，兼顾速度与稳定
+        remote_cover = remote.get(str(p["id"]))
+
         ver_txt = meta.get("版本", "") or meta.get("记事年代", "")
         ver_txt = re.sub(r"[（(][^）)]*[）)]", "", ver_txt)[:10]
         summary = "·".join([x for x in [province, ver_txt, meta.get("书籍大小", ""), "PDF"] if x])
@@ -473,7 +487,7 @@ def main():
             "price": (d.get("price") or p.get("price") or "10.00"),
             "format": d.get("format") or "PDF 电子版",
             "type": typ,
-            "cover": cover,
+            "cover": remote_cover or cover,
             "thumb": thumb,
             "summary": summary,
             "meta": {k: v for k, v in meta.items() if not k.startswith("_")},

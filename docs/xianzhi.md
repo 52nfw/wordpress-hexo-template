@@ -216,6 +216,19 @@ SEO 相关产物一览（都由 `scripts/xianzhi_generator.js` 生成）：
 - 公告条小屏改为两行静态文本（不再用跑马灯裁切）；商品卡片标题 `-webkit-line-clamp: 2`；详情页封面 `max-width: 250px`；正文图片 `max-width:100%`、表格横向滚动。
 - 自查方式：本地起静态服务后用一个 390px 定宽的 iframe 页面套各模板页，直接截图比对（`python3 -m http.server 4101 --directory public`）。
 
+## 4.5 封面图床
+
+封面统一上传到图床（superbed / imgdb），文件夹名 `县志大全`，详情页大图直接引用远端地址，列表仍用本地缩略图（3KB，快）：
+
+```bash
+python3 tools/upload_superbed.py --dry-run            # 看待传数量
+python3 tools/upload_superbed.py --limit 1000 --hours 1   # 每小时 1000 张，可反复跑
+```
+
+- 映射表：`source/_data/xianzhi/cover_urls.json`（`<id>: <url>`），断点续传靠它，脚本每 20 张落盘一次。
+- `tools/build_seed_data.py` 读该表，把 `products.json` 的 `cover` 换成远端 URL；未上传的仍用 `source/images/cover/<id>.jpg`。
+- 全部传完后可删除 `source/images/cover/*.jpg`（保留 `thumb/`），`public/` 会从 528MB 降到约 300MB。
+
 ## 5. 采集脚本（可选）
 
 `tools/fetch_covers.py` 按 id 抓取封面原图（先按 raw 数据里的 `source_thumb` 推原图地址，失败再解析详情页），`tools/import_covers.py` 统一尺寸并回写数据。
