@@ -25,7 +25,7 @@
 <% if (page.ogImage) { %><meta name="twitter:image" content="<%= page.ogImage %>"><% } %>
 <meta name="generator" content="Hexo">
 <link rel="icon" href="<%- url_for('/images/logo.svg') %>" type="image/svg+xml">
-<link rel="stylesheet" href="<%- url_for('/css/style.css') %>">
+<link rel="stylesheet" href="<%- url_for('/css/style.css') %>?v=<%= config.asset_v %>">
 <% if (page.jsonld) { %><script type="application/ld+json"><%- JSON.stringify(page.jsonld) %></script><% } %>
 </head>
 <body>
@@ -39,6 +39,6 @@
   <%- partial('_partial/footer') %>
   <%- partial('_partial/onlineservice') %>
 </div>
-<script src="<%- url_for('/js/site.js') %>"></script>
+<script src="<%- url_for('/js/site.js') %>?v=<%= config.asset_v %>"></script>
 </body>
 </html>

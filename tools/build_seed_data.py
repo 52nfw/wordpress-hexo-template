@@ -345,7 +345,10 @@ def para_value(pid, typ):
 
 
 def para_ebook(pid, size, pages, clarity, complete, fmt):
-    facts = [f"文件为 {fmt}" if fmt else "文件为 PDF 格式"]
+    fmt = re.sub(r"[\s　]*(格式|文件格式)$", "", (fmt or "").strip())
+    fmt = re.sub(r"^(格式|文件格式)[:：\s]*", "", fmt)
+    fmt = re.sub(r"(?i)pdf(?=[\u4e00-\u9fa5])", "PDF ", fmt)
+    facts = [f"格式为 {fmt}" if fmt else "格式为 PDF 电子影印版"]
     if pages:
         facts.append(f"共 {pages}")
     if size:

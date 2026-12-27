@@ -69,6 +69,27 @@ def localize_images(html, aid):
     return html, first
 
 
+def tidy_paragraphs(html):
+    """源站正文用制表符/换行排版，还会夹空段落和段首 <br>，直接渲染会出现大片空白。
+    这里只做结构性整理：删空段落、去段首尾 <br> 与缩进空白、清理多余的 &nbsp;，不改文字。"""
+    def fix(m):
+        inner = m.group(1)
+        inner = re.sub(r"^(?:\s|&nbsp;|<br\s*/?>)+", "", inner, flags=re.I)
+        inner = re.sub(r"(?:\s|&nbsp;|<br\s*/?>)+$", "", inner, flags=re.I)
+        inner = re.sub(r"[ \t]*\r?\n[ \t]*", "", inner)
+        inner = inner.replace("&nbsp;", "")
+        inner = re.sub(r"[ \t]{2,}", " ", inner)
+        return "<p>" + inner + "</p>" if inner.strip() else ""
+    # 先整体删掉只含空白/空行的段
+    html = re.sub(r"<p>(?:\s|&nbsp;|<br\s*/?>)*</p>", "", html, flags=re.I)
+    html = re.sub(r"<p>(.*?)</p>", fix, html, flags=re.S | re.I)
+    # 段与段之间用作空行的 <br> 串一并去掉，段间距交给 CSS
+    html = re.sub(r"</p>\s*(?:<br\s*/?>\s*)+", "</p>", html, flags=re.I)
+    html = re.sub(r"(?:<br\s*/?>\s*)+<p>", "<p>", html, flags=re.I)
+    html = re.sub(r"^(?:\s|<br\s*/?>)+", "", html, flags=re.I)
+    return html
+
+
 def clean_html(html):
     html = re.sub(r"<(script|style|iframe|object|embed)[^>]*>.*?</\1>", "", html, flags=re.S | re.I)
     # 站外链接只留文字
@@ -78,6 +99,7 @@ def clean_html(html):
     # 保留必要的强调色（价格提示那行）
     html = re.sub(r"<span>\s*</span>", "", html)
     html = re.sub(r"(<br\s*/?>\s*){3,}", "<br><br>", html, flags=re.I)
+    html = tidy_paragraphs(html)
     return html.strip()
 
 
