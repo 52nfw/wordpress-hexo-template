@@ -70,8 +70,13 @@ def upload_one(pid, path, retries=3):
                 if "limit" in msg.lower() or "quota" in msg.lower() or "频繁" in msg:
                     return pid, None, "RATE"
                 return pid, None, msg
-            if r.status_code in (429, 503):
+            if r.status_code == 429:
                 return pid, None, "RATE"
+            if r.status_code == 503:
+                if i < retries - 1:
+                    time.sleep(1.5 * (i + 1))
+                    continue
+                return pid, None, "HTTP 503"
             if r.status_code >= 500 and i < retries - 1:
                 time.sleep(2 + 2 * i)
                 continue

@@ -488,7 +488,7 @@ def main():
             "format": d.get("format") or "PDF 电子版",
             "type": typ,
             "cover": remote_cover or cover,
-            "thumb": thumb,
+            "thumb": remote_cover or thumb,
             "summary": summary,
             "meta": {k: v for k, v in meta.items() if not k.startswith("_")},
             "intro": intro_paras(p["id"], name, province, d, meta),
