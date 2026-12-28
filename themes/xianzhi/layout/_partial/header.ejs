@@ -76,7 +76,8 @@
   <div class="dwGroup">
     <b>馆内客服</b>
     <div class="dwLinks">
-      <a href="<%- url_for('/contact/') %>">微信 <%= page.siteData.wechat %> · QQ <%= page.siteData.qq %></a>
+      <a href="<%- url_for('/contact/') %>">微信 <%= page.siteData.wechat %></a>
+      <a href="<%- url_for('/contact/') %>">QQ <%= page.siteData.qq %></a>
       <a href="mailto:<%= page.siteData.email %>">邮件咨询</a>
       <a href="<%- url_for('/notice/') %>"><%= page.siteData.work_time %></a>
     </div>
