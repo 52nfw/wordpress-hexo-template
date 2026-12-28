@@ -1411,6 +1411,7 @@ img.isLoaded { background-image: none; animation: none; }
 
   /* 客服 */
   #onlineService { right: 10px; bottom: 84px; }
+  body.pageProduct #onlineService { display: none; }
   #onlineService .handle { width: 42px; height: 42px; font-size: 10.5px; }
   body.pageProduct #onlineService { bottom: 88px; }
 }

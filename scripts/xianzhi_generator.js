@@ -84,6 +84,10 @@ function readData(hexo) {
     d = d.replace(/\s+/g, ' ').replace(/[（(]\s*[)）]/g, '').trim();
     d = d.replace(/\s+([（(])/g, '$1').replace(/^[，,、\s]+|[，,、\s]+$/g, '');
     if (d.length >= 2) p.disp = d;
+
+    // 卡片副行只要「地域 · 大小 · 格式」，版本/丛书等长字段留给详情页著录
+    const bits = [p.province, m['大小'], 'PDF'].filter(Boolean);
+    p.brief = bits.join(' · ');
   });
 
   return data;
@@ -548,7 +552,7 @@ hexo.extend.generator.register('xianzhi', function (locals) {
                 { name: '首页', url: '/' },
                 { name: '县志下载', url: '/product_category/' },
                 { name: cat.name, url: `/product_category/${p.category_id}/` },
-                { name: `${p.disp || p.name}PDF下载` }
+                { name: p.disp || p.name }
               ],
               url
             ),
@@ -560,7 +564,7 @@ hexo.extend.generator.register('xianzhi', function (locals) {
           { name: '首页', url: '/' },
           { name: '县志下载', url: '/product_category/' },
           { name: cat.name, url: `/product_category/${p.category_id}/` },
-          { name: `${p.disp || p.name}PDF下载` }
+          { name: p.disp || p.name }
         ],
         p: Object.assign({}, p, { meta: data.productMeta[String(p.id)] || p.meta }),
         content: data.productContent[String(p.id)] || null,
