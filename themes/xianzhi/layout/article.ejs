@@ -8,7 +8,7 @@ layout: layout
     <div id="article">
       <div class="artBanner"><img src="<%- url_for(page.banner) %>" alt="<%= page.item.category_id === 1 ? '县志公告' : '县志新闻' %>" width="780" height="110"></div>
       <h1><%= page.item.title %></h1>
-      <div class="info">发布时间：<%= page.item.date %>　点击数：<%= page.item.views %></div>
+      <div class="info"><span>发布时间：<%= page.item.date %></span><span>点击数：<%= page.item.views %></span></div>
       <div class="content"><%- page.item.content %></div>
       <% if (page.item.keywords && page.item.keywords.length) { %>
       <div class="artTags">标签：

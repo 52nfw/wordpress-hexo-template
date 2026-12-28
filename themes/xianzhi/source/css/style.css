@@ -716,9 +716,13 @@ a:hover { color: var(--accent); }
 .recommendProduct .name a { color: var(--ink); font-weight: 600; }
 .recommendProduct .price { color: var(--mute); }
 
-/* ---- 产品列表：卡片行 ---- */
+/* ---- 产品列表：卡片行（桌面也用 flex，避免 float 宽度算错换行） ---- */
 .productList { padding-top: 16px; }
 .productList dl {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius-l);
@@ -729,6 +733,8 @@ a:hover { color: var(--accent); }
   transition: box-shadow .18s, border-color .18s;
 }
 .productList dl:hover { box-shadow: var(--shadow-m); border-color: #d7dcd9; }
+.productList dt { flex: 0 0 152px; width: 152px; float: none; }
+.productList dd { flex: 1 1 auto; width: auto; min-width: 0; float: none; padding: 0; }
 .productList dt a { border: 0; border-radius: var(--radius-s); background: var(--soft); display: flex; align-items: center; justify-content: center; }
 .productList dt img { border-radius: var(--radius-s); }
 .productList .name a { color: var(--ink); font-weight: 600; font-size: 14px; }
@@ -896,6 +902,99 @@ a:hover { color: var(--accent); }
 /* ---- 悬浮客服 ---- */
 #onlineService .handle { border-radius: var(--radius-s) 0 0 var(--radius-s); background: var(--brand); }
 #onlineService .pop { border-color: var(--brand); border-radius: var(--radius-s) 0 0 var(--radius-s); }
+
+
+/* ==========================================================================
+   视觉优化第二遍（2026-12-28 晚）：聚焦层级、可点性与细节一致性
+   ========================================================================== */
+
+::selection { background: rgba(176, 58, 46, .15); color: var(--ink); }
+html { scroll-behavior: smooth; }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid rgba(38, 51, 47, .55); outline-offset: 2px; }
+
+/* 搜索框：加大点击区、聚焦态 */
+.searchBox { height: 34px; border-radius: var(--radius-m); border-color: #dfe3e0; transition: border-color .15s, box-shadow .15s; }
+.searchBox:focus-within { border-color: #b9c2bc; box-shadow: 0 0 0 3px rgba(38, 51, 47, .07); }
+.searchBox .keyword { height: 32px; line-height: 32px; font-size: 13px; }
+.searchBox .btnSearch { width: 34px; height: 32px; background-color: #eef0ee; border-radius: 0 var(--radius-s) var(--radius-s) 0; }
+.searchBox .btnSearch:hover { background-color: #e3e6e3; }
+
+/* 区块标题里的“全部”入口 */
+.incBox h3 a { color: var(--ink); }
+.incBox h3 a::after { content: " ›"; color: var(--mute); font-weight: normal; }
+.incBox h3 a:hover, .incBox h3 a:hover::after { color: var(--accent); }
+
+/* 幻灯片：文字层次与指示点 */
+.slideShow { border-radius: var(--radius-l); box-shadow: var(--shadow-s); }
+.slideShow .sTitle { text-shadow: 0 2px 12px rgba(0, 0, 0, .35); }
+.slideShow .dots a { width: 20px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .45); }
+.slideShow .dots a.active { background: #fff; width: 28px; }
+.slideShow .arrows a { border: 0; background: rgba(255, 255, 255, .16); backdrop-filter: blur(2px); }
+
+/* 价格：数字比单位更重 */
+.price, .recommendProduct .price span, .productList .price span { font-variant-numeric: tabular-nums; }
+.recommendProduct .price .price, .productList .price .price { font-size: 15px; font-weight: 700; letter-spacing: .2px; }
+
+/* 书目卡片：封面托底、名称两行、底部操作更明确 */
+.recommendProduct .img { background: var(--soft); border-radius: var(--radius-s); display: flex; align-items: center; justify-content: center; }
+.productList dt a { width: 152px; height: 152px; }
+.productList dt img { width: 136px; height: 136px; }
+.productList .name a:hover { color: var(--accent); text-decoration: none; }
+.productList dd .btn {
+  display: inline-block;
+  height: 28px;
+  line-height: 26px;
+  padding: 0 14px;
+  background: transparent;
+  border: 1px solid #cdd4d0;
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 500;
+}
+.productList dd .btn:hover { background: var(--brand); border-color: var(--brand); color: #fff; text-decoration: none; }
+
+/* 详情页：买前信息与操作区层次 */
+#product .productInfo { padding: 6px 0 0 18px; }
+#product .productInfo h1 { margin-bottom: 4px; }
+#product .productInfo ul { padding-top: 6px; margin-bottom: 18px; border-top: 1px dashed #e8ebe9; }
+#product .productInfo ul li { line-height: 28px; font-size: 13.5px; color: #5b6163; }
+#product .productInfo .productPrice { border-top: 0; margin-bottom: 0; }
+#product .productInfo .productPrice .price { color: var(--accent); font-size: 26px; }
+.btnAsk dt { width: 84px; }
+.btnAsk dd a { box-shadow: 0 1px 0 rgba(0, 0, 0, .04); }
+.btnAsk dd a.mail { background: transparent; border: 1px solid #d9b26a; color: #8a6a24; }
+.btnAsk dd a.mail:hover { background: #fbf6ea; color: #6f5416; }
+
+/* 著录表：隔行浅底，长值折行不顶格 */
+#product .productContent .bookMeta { padding: 6px 16px; }
+#product .productContent .bookMeta dt { white-space: nowrap; }
+#product .productContent .bookMeta dd:nth-of-type(2n) { background: transparent; }
+
+/* 正文段落：首行缩进 2 字（含书影的图片段不缩进），中文阅读更顺 */
+#product .productContent .rawIntro > p { text-indent: 2em; }
+#product .productContent .rawIntro > p:has(img) { text-indent: 0; }
+
+/* 文章页：信息条做成胶囊、相关阅读卡片化 */
+#article .info, #page .info { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0 18px; color: var(--mute); }
+#article .info span { padding: 2px 10px; background: var(--soft); border: 1px solid var(--line); border-radius: 20px; line-height: 1.7; }
+#article .relatedList { margin-top: 24px; padding: 16px 18px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-l); }
+#article .relatedList li:last-child { border-bottom: 0; }
+#article .relatedList li a:hover { color: var(--accent); text-decoration: none; }
+
+/* 页脚：压暗一档，链接可点性 */
+#footer { background: #e9ece9; color: #7d8582; }
+#footer a { color: #626a67; }
+#footer a:hover { color: var(--accent); }
+
+/* 悬浮客服：hover 展开提示 */
+#onlineService .handle:hover { background: #32423c; }
+#onlineService .gotop:hover { background: #dfe3df; }
+
+/* 弱动效偏好 */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .recommendProduct li, .searchBox, #product .productImg a { transition: none; }
+}
 
 /* ==========================================================================
    响应式
@@ -1220,6 +1319,20 @@ a:hover { color: var(--accent); }
   #searchResult .name { font-size: 14px; line-height: 20px; }
   #searchResult .meta { margin-top: 4px; font-size: 12px; }
 
+
+
+  /* 第二遍视觉优化的窄屏收敛 */
+  .searchBox { height: 36px; }
+  .searchBox .keyword { height: 34px; line-height: 34px; }
+  .searchBox .btnSearch { height: 34px; }
+  #product .productInfo { padding: 10px 0 0; }
+  #product .productInfo .productPrice .price { font-size: 20px; }
+  #product .productContent .bookMeta dt { white-space: normal; }
+  #product .productContent .rawIntro > p:not(:has(img)) { text-indent: 0; }
+  .productList dt a { width: 88px; height: 116px; }
+  .productList dd .btn { height: 30px; line-height: 28px; background: var(--brand); border-color: var(--brand); color: #fff; }
+  #article .info, #page .info { gap: 6px; }
+  #article .relatedList { padding: 12px; }
 
   /* ---- 新增组件在窄屏的收敛 ---- */
   #product .productContent .bookMeta { grid-template-columns: 62px 1fr; gap: 0 10px; padding: 4px 12px; font-size: 13px; line-height: 26px; }
