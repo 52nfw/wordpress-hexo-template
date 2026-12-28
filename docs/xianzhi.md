@@ -473,3 +473,55 @@ python3 tools/import_covers.py --src ~/covers
 
 - Playwright `color_scheme="dark"` 截首页/列表/详情/文章列表/404/联系我们 + 抽屉展开 + 手机检索条 + 1440 桌面首页/列表/详情，`scrollWidth` 均为 390（无横向溢出）。
 - 浅色回归截图对比，著录表、卡片、底部条配色未变。
+
+### 4.15 价格筛选下线 + 百度 / 必应深度适配（2026-12-29）
+
+**一、列表工具条精简**
+
+用户指出价格排序无用：全库 10,525 部里有 9,818 部单价 10.00 元，价格区间筛选与价格排序在同一页 20 部里几乎没有区分度。已删除「排序」「价格」两组胶囊（`.listBar` 只保留「共 N 部 · 本页 M 部」，服务端直出），`site.js` 的 `initListBar` 在没有 `.lbChip` 时直接返回，不再接管工具条；`dl[data-price]` 属性保留，后续要用随时能接回。
+
+**二、索引层：标题 / 描述的唯一性**
+
+体检发现两类重复内容，都来自源站而不是模板：
+
+| 问题 | 数量 | 处理 |
+| --- | --- | --- |
+| 同名书目（如《中国戏曲志》多条） | 639 组 | 标题按「出版时间 → 版本 → 卷数 → 册数 → 丛书 → 第 N 种」逐级加括号后缀，保证 13,359 个可收录页标题唯一 |
+| 资讯重复稿（同标题同摘要，id 不同） | 39 组 / 86 页 | 次条 canonical 指向首发、`robots: noindex,follow`、不进 sitemap |
+| 书目重复条目（同省同名同著录，挂两个 id） | 10 组 | 同上：canonical 归一 + noindex |
+
+标题长度按百度展示上限控制：`书名（≤18 字）PDF下载_广东地方志_中国县志大全` 三段拼装，超 31 字先丢品牌、再丢「地方志」，可收录页标题平均 26.9 字（此前 30.9 字，百度结果页会被截断）。
+
+描述长度：书目页 80–120 字占 5,705 页、50–79 字 4,686 页；仅书名/格式的 3,323 部补了一句该页真实成立的归属（「收录于 XX 县志分册，该分册共 N 部…」），避免整站出现大段雷同短描述。
+
+**三、内链：给 10,525 个详情页补入度**
+
+详情页新增「XX 其他志书」模块，取同栏目前后各 4 部（不足回绕），8 条纯文本内链 + 省份标签。审计结果：书目页入度中位数 **16**，入度 ≤2 的孤岛页 **0**（此前详情页仅靠上下篇与栏目页获得 2–3 条入链）。
+
+**四、站点地图与协议层**
+
+- `sitemap.xml` 改为 **sitemapindex**：`sitemap-books-1..3.xml`（每片 5,000）、`sitemap-articles.xml`、`sitemap-lists.xml`，总计 13,359 条，与可收录页数一一对应；每片带 `lastmod`（书目按构建日、文章按发布日期）。百度与必应都支持索引型 sitemap，分片后单文件体积从 3MB+ 降到 1MB 级，抓取更稳。
+- `robots.txt` 显式分三段：`*`、`Baiduspider`、`bingbot`，统一放行内容页与静态资源，屏蔽 `/search/` 与 `/search-index.json`（站内检索结果页是典型的重复/薄内容）。
+- **IndexNow**（必应、Yandex、Naver 共用）：生成 32 位 key，构建输出站点根目录 `/<key>.txt`；`tools/indexnow.py` 从 sitemap 索引拉全量 URL，按 10,000 条/批 POST 到 `api.indexnow.org`，无需账号即可让必应尽快发现新页。
+- **百度普通收录 API**：`tools/baidu_push.py`，token 走环境变量 `BAIDU_TOKEN` 或 `baidu.token`（已 gitignore），单次 10,000 条。
+- `edgeone.json` 补 `sitemap*.xml` 与 `/*.txt` 的 1 小时缓存。
+- 首页 JSON-LD 增加 `Organization`（含 logo、客服 contactPoint），配合已有 `WebSite + SearchAction`、`BreadcrumbList`、`Book`、`Article`、`CollectionPage`。
+
+**五、体检脚本与结果（可复跑）**
+
+`/tmp/seo_audit.py`（读 `public/`，正则抽 `<title>`、description、`<h1>`、canonical、JSON-LD、站内链接）输出：
+
+| 指标 | 改前 | 改后 |
+| --- | --- | --- |
+| 可收录页 | 13,409 | 13,359（50 页重复稿转 noindex） |
+| 重复标题组 | 32（64 页） | 0 |
+| 重复描述组 | 39（86 页） | 0 |
+| H1 数量异常 | 0 | 0 |
+| 缺 canonical / title / description | 0 | 0 |
+| JSON-LD 解析失败 | 0 | 0 |
+| 书目页入度中位数 | 16 | 16（新增模块后仍为 16，孤岛页 0） |
+
+**六、需要你在平台侧补的两步（我无法代做）**
+
+1. 百度搜索资源平台验证 `blog.fzwo.cn` → 拿到 token 后 `BAIDU_TOKEN=xxx python3 tools/baidu_push.py`；同时把平台给的 `baidu-site-verification` meta 值发我，我加进 `<head>`。
+2. 必应 Webmaster 验证站点（可只用 IndexNow key 文件，也可给 `msvalidate.01` 值，我加 meta）。

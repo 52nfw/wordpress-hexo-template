@@ -56,6 +56,17 @@ bodyClass: pageProduct
         </div>
       </section>
 
+      <% if (page.related && page.related.length) { %>
+      <section class="bookSection bookRelated">
+        <h2><%= page.relatedLabel || (page.p.province + '其他志书') %></h2>
+        <ul>
+          <% page.related.forEach(function(it){ %>
+          <li><a href="<%- url_for(it.url) %>"><b><%= it.name %></b><span><%= it.province %></span></a></li>
+          <% }); %>
+        </ul>
+      </section>
+      <% } %>
+
       <div class="bookTips">
         <strong>客服微信：<%= page.siteData.wechat %></strong><br>
         <strong>客服 QQ：<%= page.siteData.qq %></strong><br>

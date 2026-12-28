@@ -829,6 +829,18 @@ body.drawerOpen { overflow: hidden; }
 .bookMeta dt:last-of-type,
 .bookMeta dd:last-of-type { border-bottom: 0; }
 
+/* 相关书目（内链模块） */
+.bookRelated ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; margin-top: 4px; }
+.bookRelated li { min-width: 0; }
+.bookRelated a {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  padding: 8px 12px; border: 1px solid var(--rule); border-radius: var(--r-s);
+  background: var(--paper-2); font-size: 13px; color: var(--ink-2);
+}
+.bookRelated a:hover { border-color: var(--rule-2); background: var(--raise); color: var(--ink); }
+.bookRelated b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bookRelated span { flex: 0 0 auto; font-size: 11.5px; color: var(--mute); }
+
 /* 正文 */
 .bookText { font-size: 15.5px; line-height: 1.95; color: var(--ink-2); max-width: 760px; }
 .bookText .rawIntro { font-size: 15.5px; line-height: 1.95; }
@@ -1332,6 +1344,8 @@ img.isLoaded { background-image: none; animation: none; }
   .bookSection { margin-top: 28px; }
   .bookSection > h2 { font-size: 16.5px; margin-bottom: 12px; }
   .bookMeta { grid-template-columns: 78px minmax(0, 1fr); }
+  .bookRelated ul { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .bookRelated a { padding: 7px 10px; font-size: 12.5px; }
   .bookMeta dt { padding: 8px 10px; font-size: 11px; letter-spacing: .02em; }
   .bookMeta dd { padding: 8px 10px; font-size: 12.5px; }
   .bookText, .bookText .rawIntro { font-size: 14.5px; line-height: 1.95; }

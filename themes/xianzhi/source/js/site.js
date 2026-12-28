@@ -221,6 +221,8 @@
     if (!items.length) return;
     var empty = document.querySelector('[data-list-empty]');
     var countEl = document.querySelector('[data-list-count]');
+    // 价格筛选/排序已下线（2026-12-29），无胶囊时不再接管工具条
+    if (!bar.querySelector('.lbChip')) return;
     var state = { sort: 'default', band: 'all' };
 
     function priceOf(el) { return parseFloat(el.getAttribute('data-price')) || 0; }

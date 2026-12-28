@@ -14,3 +14,5 @@ covers_raw/
 
 # 文章抓取中间文件（可用 tools/scrape_articles.py 重新生成，不入库）
 source/_data/xianzhi/articles.raw.json
+baidu.token
+indexnow.key
