@@ -354,9 +354,13 @@ hexo.extend.generator.register('xianzhi', function (locals) {
     .slice()
     .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.id - a.id));
 
+  // 地域分册：排除「文物图集/宗教资料」这两个专题分类，它们走导航入口
+  const geoCategories = categories.filter((c) => c.id !== 6 && c.id !== 8);
+
   const base = {
     siteData,
     categories,
+    geoCategories,
     articleCategories,
     onlineService: true
   };
@@ -381,8 +385,27 @@ hexo.extend.generator.register('xianzhi', function (locals) {
         '@graph': [websiteLd(siteData, siteUrl), crumbsLd(siteData, homeCrumbs, siteUrl)]
       },
       h1: `${siteData.name} - ${siteData.slogan}`,
-      featured: pickFeatured(products, HOME_FEATURED),
-      news: articles.slice(0, HOME_NEWS),
+      featured: pickFeatured(products, HOME_FEATURED).map((p) => ({
+        id: p.id,
+        name: p.name,
+        url: `/product/${p.id}/`,
+        thumb: p.thumb || p.cover,
+        originThumb: p.coverOrigin || '',
+        priceText: p.price,
+        summary: p.summary
+      })),
+      news: articles.slice(0, HOME_NEWS).map((a) => ({
+        id: a.id,
+        title: a.title,
+        dateText: (a.date || '').slice(5),
+        url: `/article/${a.id}/`
+      })),
+      stats: {
+        products: products.length,
+        categories: geoCategories.length,
+        articles: articles.length
+      },
+      hotCategories: geoCategories.slice().sort((a, b) => b.total - a.total).slice(0, 6),
       crumbs: homeCrumbs
     })
   });

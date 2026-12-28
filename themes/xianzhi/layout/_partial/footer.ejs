@@ -1,15 +1,43 @@
-<div id="footer">
+<footer id="footer">
   <div class="wrap">
-    <div class="footNav">
-      <a href="<%- url_for('/about/') %>">关于本站</a><i>|</i>
-      <a href="<%- url_for('/product_category/') %>">县志下载</a><i>|</i>
-      <a href="<%- url_for('/notice/') %>">下载须知</a><i>|</i>
-      <a href="<%- url_for('/contact/') %>">联系我们</a><i>|</i>
-      <a href="<%- url_for('/search/') %>">站内检索</a>
+    <div class="footGrid">
+      <div class="footBrandCol">
+        <div class="footBrand">
+          <span class="brandSeal" aria-hidden="true">志</span>
+          <b><%= page.siteData.name %></b>
+        </div>
+        <p class="footDesc"><%= page.siteData.description %></p>
+      </div>
+      <div class="footCol">
+        <h4>馆藏导航</h4>
+        <ul>
+          <li><a href="<%- url_for('/product_category/') %>">县志下载</a></li>
+          <li><a href="<%- url_for('/product_category/6/') %>">文物图集</a></li>
+          <li><a href="<%- url_for('/product_category/8/') %>">宗教资料</a></li>
+          <li><a href="<%- url_for('/article_category/') %>">方志资讯</a></li>
+        </ul>
+      </div>
+      <div class="footCol">
+        <h4>使用帮助</h4>
+        <ul>
+          <li><a href="<%- url_for('/notice/') %>">下载须知</a></li>
+          <li><a href="<%- url_for('/about/') %>">关于本站</a></li>
+          <li><a href="<%- url_for('/search/') %>">站内检索</a></li>
+          <li><a href="<%- url_for('/contact/') %>">联系我们</a></li>
+        </ul>
+      </div>
+      <div class="footCol">
+        <h4>联系方式</h4>
+        <ul>
+          <li>微信 / QQ：<%= page.siteData.qq %></li>
+          <li>邮箱：<%= page.siteData.email %></li>
+          <li><%= page.siteData.work_time %></li>
+        </ul>
+      </div>
     </div>
-    <div class="copyRight">
-      <%= page.siteData.copyright %>
-      <% if (page.siteData.beian) { %>&nbsp;&nbsp;<%= page.siteData.beian %><% } %>
+    <div class="footBottom">
+      <span><%= page.siteData.copyright %></span>
+      <span><%= page.siteData.beian || '影印本仅供学术检索，请支持正版纸本' %></span>
     </div>
   </div>
-</div>
+</footer>

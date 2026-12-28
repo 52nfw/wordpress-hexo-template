@@ -1,35 +1,31 @@
 ---
 layout: layout
 ---
-<div class="wrap mb">
-  <%- partial('_partial/sidebar_article') %>
-  <div id="pageIn">
-    <%- partial('_partial/breadcrumb') %>
-    <div id="article">
-      <div class="artBanner"><img src="<%- url_for(page.banner) %>" alt="<%= page.item.category_id === 1 ? '县志公告' : '县志新闻' %>" width="780" height="110"></div>
-      <h1><%= page.item.title %></h1>
-      <div class="info"><span>发布时间：<%= page.item.date %></span><span>点击数：<%= page.item.views %></span></div>
-      <div class="content"><%- page.item.content %></div>
-      <% if (page.item.keywords && page.item.keywords.length) { %>
-      <div class="artTags">标签：
-        <% page.item.keywords.forEach(function(k){ %><a href="<%- url_for('/search/') + '?s=' + encodeURIComponent(k) %>" rel="tag"><%= k %></a><% }); %>
-      </div>
-      <% } %>
-      <div class="pager">
-        <% if (page.prevArticle) { %><a href="<%- url_for('/article/' + page.prevArticle.id + '/') %>">上一篇：<%= page.prevArticle.title %></a><% } %>
-        <% if (page.nextArticle) { %>&nbsp;&nbsp;<a href="<%- url_for('/article/' + page.nextArticle.id + '/') %>">下一篇：<%= page.nextArticle.title %></a><% } %>
-      </div>
-      <% if (page.related && page.related.length) { %>
-      <div class="relatedList">
-        <h3>相关阅读</h3>
-        <ul>
-          <% page.related.forEach(function(a){ %>
-          <li><a href="<%- url_for('/article/' + a.id + '/') %>"><%= a.title %></a><em><%= a.date %></em></li>
-          <% }); %>
-        </ul>
-      </div>
-      <% } %>
+<div class="wrap readWrap">
+  <%- partial('_partial/breadcrumb') %>
+  <div id="article" class="readColumn">
+    <p class="readKicker"><%= page.item.category_id === 1 ? '馆内公告' : '方志资讯' %></p>
+    <h1><%= page.item.title %></h1>
+    <div class="info"><span>发布时间：<%= page.item.date %></span><span>点击数：<%= page.item.views %></span></div>
+    <div class="content"><%- page.item.content %></div>
+    <% if (page.item.keywords && page.item.keywords.length) { %>
+    <div class="artTags">标签：
+      <% page.item.keywords.forEach(function(k){ %><a href="<%- url_for('/search/') + '?s=' + encodeURIComponent(k) %>" rel="tag"><%= k %></a><% }); %>
     </div>
+    <% } %>
+    <div class="pager">
+      <% if (page.prevArticle) { %><a href="<%- url_for('/article/' + page.prevArticle.id + '/') %>">上一篇 · <%= page.prevArticle.title %></a><% } %>
+      <% if (page.nextArticle) { %><a href="<%- url_for('/article/' + page.nextArticle.id + '/') %>">下一篇 · <%= page.nextArticle.title %></a><% } %>
+    </div>
+    <% if (page.related && page.related.length) { %>
+    <div class="relatedList">
+      <h3>相关阅读</h3>
+      <ul>
+        <% page.related.forEach(function(a){ %>
+        <li><a href="<%- url_for('/article/' + a.id + '/') %>"><%= a.title %></a><em><%= a.date %></em></li>
+        <% }); %>
+      </ul>
+    </div>
+    <% } %>
   </div>
-  <div class="clear"></div>
 </div>

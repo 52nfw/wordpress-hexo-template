@@ -1,17 +1,84 @@
-<div id="header">
-  <div class="wrap">
-    <div class="logo">
-      <a href="<%- url_for('/') %>" title="<%= page.siteData.name %>">
-        <img src="<%- url_for('/images/logo.svg') %>" alt="<%= page.siteData.name %>">
-      </a>
+<header id="masthead">
+  <div class="wrap mast">
+    <a class="brand" href="<%- url_for('/') %>" title="<%= page.siteData.name %>">
+      <span class="brandSeal" aria-hidden="true">志</span>
+      <span class="brandText">
+        <b><%= page.siteData.name %></b>
+        <i>Chinese Gazetteer Archive</i>
+      </span>
+    </a>
+
+    <nav id="mainNav" aria-label="主导航">
+      <ul class="nav">
+        <% page.siteData.nav.forEach(function(item){ %>
+        <li class="<%= page.navKey === item.key ? 'cur' : '' %><%= item.children ? ' hasSub' : '' %>">
+          <a href="<%- url_for(item.url) %>"><%= item.name %></a>
+          <% if (item.children) { %>
+          <ul>
+            <% item.children.forEach(function(sub){ %>
+            <li class="<%= page.navKey === sub.key ? 'cur' : '' %>"><a href="<%- url_for(sub.url) %>"><%= sub.name %></a></li>
+            <% }); %>
+          </ul>
+          <% } %>
+        </li>
+        <% }); %>
+      </ul>
+    </nav>
+
+    <form class="mastSearch" method="get" action="<%- url_for('/search/') %>" role="search">
+      <input type="text" name="s" placeholder="搜县志 · 地名 · 省份" aria-label="站内检索" autocomplete="off" maxlength="128">
+      <button type="submit" aria-label="检索">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
+      </button>
+    </form>
+
+    <button class="mastSearchToggle" id="searchToggle" type="button" aria-label="打开检索" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
+    </button>
+
+    <button class="mastMenu" id="menuBtn" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="drawer">
+      <span></span>
+    </button>
+  </div>
+</header>
+
+<div id="drawer" aria-hidden="true">
+  <form class="dwSearch" method="get" action="<%- url_for('/search/') %>">
+    <input type="text" name="s" placeholder="搜县志 · 地名 · 省份" aria-label="站内检索" autocomplete="off" maxlength="128">
+    <button type="submit">检索</button>
+  </form>
+
+  <div class="dwGroup">
+    <b>栏目</b>
+    <div class="dwLinks">
+      <% page.siteData.nav.forEach(function(item){ %>
+      <a href="<%- url_for(item.url) %>" class="<%= page.navKey === item.key ? 'cur' : '' %>"><%= item.name %></a>
+      <% if (item.children) { item.children.forEach(function(sub){ %>
+      <a href="<%- url_for(sub.url) %>" class="<%= page.navKey === sub.key ? 'cur' : '' %>"><%= sub.name %></a>
+      <% }); } %>
+      <% }); %>
+      <a href="<%- url_for('/search/') %>">站内检索</a>
     </div>
-    <div class="search">
-      <div class="searchBox">
-        <form name="search" id="searchFormTop" method="get" action="<%- url_for('/search/') %>">
-          <input name="s" type="text" class="keyword" placeholder="输入您要搜索的县志地名" autocomplete="off" maxlength="128">
-          <input type="submit" class="btnSearch" value="提交">
-        </form>
-      </div>
+  </div>
+
+  <% if (page.geoCategories && page.geoCategories.length) { %>
+  <div class="dwGroup">
+    <b>按地域浏览</b>
+    <div class="dwLinks">
+      <a href="<%- url_for('/product_category/') %>" class="<%= page.currentCategory ? '' : 'cur' %>">全部地域</a>
+      <% page.geoCategories.forEach(function(c){ %>
+      <a href="<%- url_for('/product_category/' + c.id + '/') %>" class="<%= page.currentCategory === c.id ? 'cur' : '' %>"><%= c.name %></a>
+      <% }); %>
+    </div>
+  </div>
+  <% } %>
+
+  <div class="dwGroup">
+    <b>馆内客服</b>
+    <div class="dwLinks">
+      <a href="<%- url_for('/contact/') %>">微信 / QQ <%= page.siteData.qq %></a>
+      <a href="mailto:<%= page.siteData.email %>">邮件咨询</a>
+      <a href="<%- url_for('/notice/') %>"><%= page.siteData.work_time %></a>
     </div>
   </div>
 </div>

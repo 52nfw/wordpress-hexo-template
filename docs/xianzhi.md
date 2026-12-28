@@ -365,3 +365,48 @@ python3 tools/import_covers.py --src ~/covers
 - 交互：`#mainNav .subToggle` 点击后浮层 `display:flex`、父节点为 `#mainNav`；点空白处与 Esc 均能收起；公告「展开」切换为「收起」；列表排序在混价栏目实测降序 `[20,20,20,20,20,15,15,10…]`。
 - 触摸目标审计（高度 <30px 者）：仅剩正文内文字链接与幻灯指示点（后者已用伪元素扩面），胶囊/按钮/分页 30–38px。
 - 桌面回归：1366×900 下首页、列表、详情、`/about/` 截图比对，导航、侧栏、分页、按钮组与改动前一致。
+
+## 4.13 自由重设计：数字方志馆 / 纸上馆藏
+
+用户放弃「对齐源站版式」的约束，要求按自己（AI）的版式认知重做 UI，移动端为重点，但不限于移动端。这一版换掉整站骨架，只保留数据、URL 与交互钩子。
+
+**设计语言**
+
+| 项 | 取值 | 说明 |
+| --- | --- | --- |
+| 底色 | `#f7f4ec` 纸色 / `#fdfbf6` 纸白 | `body::before` 加 4px 周期的极淡横向肌理，避免大面平色 |
+| 文字 | `#151d1a` 墨 / `#2c3733` 墨二 / `#56615c` 墨三 / `#8b948e` 灰 | 正文用无衬线，标题与书名用宋体 |
+| 点睛 | `#a52d21` 朱印红 / `#a4803f` 黄铜 | 朱红只用于价格、当前态、小方块；黄铜用于 kicker 小标 |
+| 分隔 | `#e2dbca` / `#cfc6b1` | 全站 1px 细线取代阴影块 |
+| 字体 | 标题 Songti SC / Source Han Serif；界面 PingFang SC | 中文排版的主角是书名，故书名一律衬线 |
+| 栅格 | 1200 定宽，四列书目、两栏正文 | 断点 1080 / 720 |
+
+**结构改动**
+
+| 区域 | 旧 | 新 |
+| --- | --- | --- |
+| 馆头 | 工具条 + logo + 独立搜索行 + 导航条（三行） | 单行 sticky `#masthead`：印章式品牌 + 内联导航（悬停展二级）+ 下划线式检索 + 手机检索/菜单按钮；滚动 >6px 加阴影 |
+| 手机导航 | 4×2 网格胶囊 | 抽屉 `#drawer`：检索、栏目、32 个地域分册、客服信息四组，一次点开即达；`Esc`/点空白关闭，锁背景滚动 |
+| 首页 | 幻灯片 + 分类侧栏 + 列表 | search-first hero（标语 + 检索 + 热门地域 + 3 个统计）+ 书影叠放 + 地域矩阵 + 4 列馆藏精选 + 资讯/关于双栏 |
+| 列表 | 左侧分类树 + 工具条 + 4 列 | 页头 + 地域横滑胶囊（带部数）+ 工具条 + 4 列书影网格；手机 2 列、封面 4:5 |
+| 详情 | 左树 + 封面/价格 + 正文 | 两栏：书头（封面 + kicker + 标题 + 三项事实）/ 著录表 / 内容介绍 / 提示 / 上下部卡片；右栏 sticky 下载卡（价格 + 两种咨询 + 说明）；手机下载卡变底部常驻条 |
+| 文章 | 左侧栏目 + banner + 正文 | 760px 衬线阅读栏，无 banner；文章列表用「年 / 月-日」日期块 + 摘要两行 |
+| 页脚 | 单行版权 | 深墨三/四栏（品牌 + 馆藏导航 + 使用帮助 + 联系方式），顶部朱红/黄铜双色条 |
+
+**保留的钩子（JS 依赖，勿删）**：`[data-list-bar]`、`.lbChip[data-sort]/[data-price]`、`[data-list-count]`、`[data-list-empty]`、`.productList` 内 `dl[data-price]`、`#ntToggle`、`#goTop`、`#osHandle`、`#onlineService`、`#searchResult/#searchStat/#searchKeyword`、`window.SEARCH_INDEX_URL`、`img[data-origin]`。`#mobileCta`、`#favBtn`、`.slideShow` 随结构下线。
+
+**数据侧补充**：generator 首页数据新增 `stats`（部数/地域分册数/文章数）、`hotCategories`（按部数取前 6）、`featured` 补 `url/priceText/originThumb`、`news` 补 `url/dateText`；base 新增 `geoCategories`（排除 6 文物图集 / 8 宗教资料两个专题），地域矩阵、地域胶囊、抽屉地域组均改用它，统计口径随之由 34 → 32。
+
+**踩坑记录**
+
+- `#drawer` 用 `inset: 72px 0 auto` 时宽度按 shrink-to-fit 计算，内部长 placeholder 的 input 把面板撑到 457px，手机整页横向溢出 489px；改为显式 `left/right/top` + `width:100%` + 输入框 `min-width:0`。
+- 手机详情把 `.detailSide` 改 `position:fixed` 时忘了清掉桌面 `top:100px`，`top+bottom` 同时生效把面板拉成 744px 高、盖住整页；需补 `top:auto; height:auto`。
+- 首页「资讯」栏 `a{white-space:nowrap}` 使 grid 列的最小内容宽度顶到 472px；给 `.bandTwo > div` 与 `li` 加 `min-width:0` 才收住。
+- 手机搜索浮层最初是 16px 内缩的小盒，公告条的粉色边会在两侧漏出；改为整条 `left:0;right:0;top:60px` 覆盖。
+- 输入框沿用全局 `:focus-visible` 红色描边，在手机上像报错态；输入类元素取消 outline，交给容器描边表达焦点。
+
+**验证**
+
+- Playwright 390×844（`is_mobile`）+ 1440×900 双档，七个模板（首页/列表/详情/文章列表/关于/检索）`scrollWidth` 均等于视口宽。
+- 交互实测：抽屉开合与 `Esc`、手机检索条展开、排序 + ≤10 元筛选后计数「本页 19 / 20 部」、列表价格升序。
+- 线上验收：改样式后 `scripts/asset_version.js` 自动换 `?v=` 指纹，EdgeOne 构建约 4–5 分钟生效。

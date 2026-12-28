@@ -1,17 +1,27 @@
 ---
 layout: layout
 ---
-<div class="wrap mb">
-  <%- partial('_partial/sidebar_product') %>
-  <div id="pageIn">
-    <%- partial('_partial/breadcrumb') %>
-    <%- partial('_partial/list_toolbar') %>
-    <div class="productList">
-      <%- partial('_partial/product_card') %>
-      <div class="listEmpty none" data-list-empty>当前筛选下没有书目，换个价格区间试试。</div>
-      <div class="clear"></div>
-    </div>
-    <%- partial('_partial/pager') %>
+<div class="wrap pageWrap">
+  <%- partial('_partial/breadcrumb') %>
+
+  <div class="listTop">
+    <h1 class="pt"><%= page.h1 %><% if (page.currentCategory) { %><em><%= page.pager.total %> 部</em><% } %></h1>
+    <span class="pc">影印本 · PDF 电子版 · 按地域归档</span>
   </div>
-  <div class="clear"></div>
+
+  <nav class="regionBar" aria-label="按地域浏览">
+    <a href="<%- url_for('/product_category/') %>" class="<%= page.currentCategory ? '' : 'cur' %>">全部</a>
+    <% page.geoCategories.forEach(function(c){ %>
+    <a href="<%- url_for('/product_category/' + c.id + '/') %>" class="<%= page.currentCategory === c.id ? 'cur' : '' %>"><%= c.name %><em><%= c.total %></em></a>
+    <% }); %>
+  </nav>
+
+  <%- partial('_partial/list_toolbar') %>
+
+  <div class="productList">
+    <%- partial('_partial/product_card') %>
+    <div class="listEmpty none" data-list-empty>当前筛选下没有书目，换个价格区间试试。</div>
+  </div>
+
+  <%- partial('_partial/pager') %>
 </div>

@@ -2,72 +2,84 @@
 layout: layout
 bodyClass: pageProduct
 ---
-<div class="wrap mb">
-  <%- partial('_partial/sidebar_product') %>
-  <div id="pageIn">
-    <%- partial('_partial/breadcrumb') %>
-    <div id="product">
-      <div class="productImg">
-        <a href="<%- url_for(page.p.cover) %>" target="_blank"><img id="coverImg" src="<%- url_for(page.p.cover) %>"<% if (page.p.coverOrigin) { %> data-origin="<%= page.p.coverOrigin %>"<% } %> alt="<%= page.p.name %>PDF下载" width="300" fetchpriority="high"></a>
-      </div>
-      <div class="productInfo">
-        <h1><%= page.p.name %>PDF下载</h1>
-        <ul>
-          <li class="productPrice">价格：<em class="price"><i class="cur">¥</i><%= page.p.price %></em></li>
-          <li>格式：<%= page.p.format %></li>
-          <li>分类：<a href="<%- url_for('/product_category/' + page.p.category_id + '/') %>"><%= page.p.province %></a></li>
-        </ul>
-        <dl class="btnAsk">
-          <dt>购买咨询：</dt>
-          <dd>
-            <a href="<%- url_for('/contact/') %>" class="ask"><i class="ico icoWechat" aria-hidden="true"></i>微信咨询</a>
-            <a href="mailto:<%= page.siteData.email %>?subject=<%= encodeURIComponent(page.p.name + 'PDF下载') %>" class="mail"><i class="ico icoMail" aria-hidden="true"></i>邮件咨询</a>
-          </dd>
-        </dl>
-      </div>
-      <div class="clear"></div>
-      <div class="mobileCta" id="mobileCta">
-        <div class="mcPrice"><em>¥<%= page.p.price %></em><span><%= page.p.format %></span></div>
-        <a class="mcWechat" href="<%- url_for('/contact/') %>"><i class="ico icoWechat" aria-hidden="true"></i>微信咨询</a>
-        <a class="mcMail" href="mailto:<%= page.siteData.email %>?subject=<%= encodeURIComponent(page.p.name + 'PDF下载') %>"><i class="ico icoMail" aria-hidden="true"></i>邮件</a>
+<div class="wrap detailWrap">
+  <%- partial('_partial/breadcrumb') %>
+
+  <div class="detailGrid">
+    <div class="bookCol">
+      <div class="bookHead">
+        <div class="bookCover">
+          <a href="<%- url_for(page.p.cover) %>" target="_blank" rel="noopener"><img id="coverImg" src="<%- url_for(page.p.cover) %>"<% if (page.p.coverOrigin) { %> data-origin="<%= page.p.coverOrigin %>"<% } %> alt="<%= page.p.name %>PDF下载" fetchpriority="high"></a>
+        </div>
+        <div class="bookIntro">
+          <p class="bookKicker"><span><%= page.p.province %></span><span>影印本</span><span><%= page.p.format %></span></p>
+          <h1 class="bookTitle"><%= page.p.name %><em> · PDF</em></h1>
+          <div class="bookFacts">
+            <span><i>收藏</i><a href="<%- url_for('/product_category/' + page.p.category_id + '/') %>"><%= page.p.province %>分册</a></span>
+            <span><i>格式</i><%= page.p.format %></span>
+            <span><i>获取</i><a href="<%- url_for('/notice/') %>">微信 / 邮件</a></span>
+          </div>
+        </div>
       </div>
 
-      <div class="productContent">
-        <h3>县志介绍</h3>
-        <% var mk = page.p.meta || {}; if (Object.keys(mk).length) { %>
+      <% var mk = page.p.meta || {}; if (Object.keys(mk).length) { %>
+      <section class="bookSection">
+        <h2>著录</h2>
         <dl class="bookMeta">
           <% Object.keys(mk).forEach(function(k){ if (mk[k]) { %>
           <dt><%= k %></dt>
           <dd><%= mk[k] %></dd>
           <% } }); %>
         </dl>
-        <% } %>
-        <% if (page.content && page.content.html) { %>
-        <div class="intro rawIntro">
-          <%- page.content.html %>
+      </section>
+      <% } %>
+
+      <section class="bookSection">
+        <h2>内容介绍</h2>
+        <div class="bookText">
+          <% if (page.content && page.content.html) { %>
+          <div class="rawIntro"><%- page.content.html %></div>
+          <% if (page.content.len < 120) { %>
+          <div class="intro">
+            <% page.p.intro.forEach(function(t){ %><p><%= t %></p><% }); %>
+          </div>
+          <% } %>
+          <% } else { %>
+          <div class="intro">
+            <% page.p.intro.forEach(function(t){ %><p><%= t %></p><% }); %>
+          </div>
+          <% } %>
         </div>
-        <% if (page.content.len < 120) { %>
-        <div class="intro">
-          <% page.p.intro.forEach(function(t){ %><p><%= t %></p><% }); %>
-        </div>
-        <% } %>
-        <% } else { %>
-        <div class="intro">
-          <% page.p.intro.forEach(function(t){ %><p><%= t %></p><% }); %>
-        </div>
-        <% } %>
-        <div class="tips">
-          <span class="kf"><strong>客服微信：<%= page.siteData.wechat %>（QQ同号）</strong></span><br>
-          <span class="flow"><strong>交易流程：<%= page.siteData.flow.join(' → ') %></strong></span><br>
-          如果没有找到您需要的县志或资料，也可联系客服代查代找。
-        </div>
-        <div class="lift">
-          <% if (page.prevProduct) { %><span>上一部：<a href="<%- url_for('/product/' + page.prevProduct.id + '/') %>"><%= page.prevProduct.name %></a></span><% } %>
-          <% if (page.nextProduct) { %><span>下一部：<a href="<%- url_for('/product/' + page.nextProduct.id + '/') %>"><%= page.nextProduct.name %></a></span><% } %>
-          <span>返回：<a href="<%- url_for('/product_category/' + page.p.category_id + '/') %>"><%= page.p.province %>县志目录</a></span>
-        </div>
+      </section>
+
+      <div class="bookTips">
+        <strong>客服微信：<%= page.siteData.wechat %>（QQ 同号）</strong><br>
+        <strong>获取流程：<%= page.siteData.flow.join(' → ') %></strong><br>
+        未找到所需县志或资料，可联系客服代查代找；影印本仅供学术检索，请支持正版纸本收藏。
       </div>
+
+      <nav class="bookNav" aria-label="相邻书目">
+        <% if (page.prevProduct) { %>
+        <a href="<%- url_for('/product/' + page.prevProduct.id + '/') %>"><span>← 上一部</span><b><%= page.prevProduct.name %></b></a>
+        <% } else { %>
+        <a href="<%- url_for('/product_category/' + page.p.category_id + '/') %>"><span>← 返回分册</span><b><%= page.p.province %>县志目录</b></a>
+        <% } %>
+        <% if (page.nextProduct) { %>
+        <a class="nb" href="<%- url_for('/product/' + page.nextProduct.id + '/') %>"><span>下一部 →</span><b><%= page.nextProduct.name %></b></a>
+        <% } %>
+      </nav>
     </div>
+
+    <aside class="detailSide">
+      <div class="buyCard">
+        <p class="buyLabel">获取影印本</p>
+        <p class="buyPrice"><i>¥</i><%= page.p.price %></p>
+        <p class="buySpec"><span><%= page.p.format %></span><span>微信 / 邮件发送</span><span>永久可读</span></p>
+        <a class="buyBtn" href="<%- url_for('/contact/') %>"><i class="ico icoWechat" aria-hidden="true"></i>微信咨询获取</a>
+        <a class="buyAlt" href="mailto:<%= page.siteData.email %>?subject=<%= encodeURIComponent(page.p.name + 'PDF下载') %>"><i class="ico icoMail" aria-hidden="true"></i>邮件咨询</a>
+        <p class="buyNote"><%= page.siteData.work_time %> 在线；付款后由客服发送网盘链接，同一部书可重复下载。</p>
+        <p class="sideHelp">找不到的书可代查：提供县名、年代或纂者即可。</p>
+      </div>
+    </aside>
   </div>
-  <div class="clear"></div>
 </div>

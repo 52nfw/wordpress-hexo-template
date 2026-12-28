@@ -1,23 +1,22 @@
 ---
 layout: layout
 ---
-<div class="wrap mb">
-  <div id="pageLeft">
-    <div class="treeBox">
-      <h3><%= page.siteData.short_name %>网</h3>
-      <ul>
-        <li class="<%= page.item.slug === 'notice' ? 'cur' : '' %>"><a href="<%- url_for('/notice/') %>">下载须知</a></li>
-        <li class="<%= page.item.slug === 'about' ? 'cur' : '' %>"><a href="<%- url_for('/about/') %>">关于本站</a></li>
-        <li class="<%= page.item.slug === 'contact' ? 'cur' : '' %>"><a href="<%- url_for('/contact/') %>">联系我们</a></li>
-      </ul>
+<div class="wrap pageWrap">
+  <%- partial('_partial/breadcrumb') %>
+  <div class="artListWrap">
+    <div id="pageLeft">
+      <div class="treeBox">
+        <h3><%= page.siteData.short_name %>网</h3>
+        <ul>
+          <li class="<%= page.item.slug === 'notice' ? 'cur' : '' %>"><a href="<%- url_for('/notice/') %>">下载须知</a></li>
+          <li class="<%= page.item.slug === 'about' ? 'cur' : '' %>"><a href="<%- url_for('/about/') %>">关于本站</a></li>
+          <li class="<%= page.item.slug === 'contact' ? 'cur' : '' %>"><a href="<%- url_for('/contact/') %>">联系我们</a></li>
+        </ul>
+      </div>
     </div>
-  </div>
-  <div id="pageIn">
-    <%- partial('_partial/breadcrumb') %>
     <div id="page">
       <h1><%= page.item.title %></h1>
       <div class="content"><%- page.item.content %></div>
     </div>
   </div>
-  <div class="clear"></div>
 </div>

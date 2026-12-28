@@ -1,24 +1,28 @@
 ---
 layout: layout
 ---
-<div class="wrap mb">
-  <%- partial('_partial/sidebar_article') %>
-  <div id="pageIn">
-    <%- partial('_partial/breadcrumb') %>
+<div class="wrap pageWrap">
+  <%- partial('_partial/breadcrumb') %>
+  <div class="listTop">
+    <h1 class="pt"><%= page.h1 || '方志资讯' %></h1>
+    <span class="pc">公告 · 新闻 · 馆藏动态</span>
+  </div>
+  <div class="artListWrap">
+    <%- partial('_partial/sidebar_article') %>
     <div id="articleList">
       <% page.items.forEach(function(a, i){ %>
-      <dl class="<%= (i === page.items.length - 1) ? 'last' : '' %>">
+      <dl>
         <div class="numDate">
-          <em><%= a.views %></em>
+          <em><%= a.date.slice(0, 4) %></em>
           <p><%= a.date.slice(5) %></p>
         </div>
-        <dt><a href="<%- url_for('/article/' + a.id + '/') %>"><%= a.title %></a></dt>
-        <dd><%= a.desc %></dd>
+        <div>
+          <dt><a href="<%- url_for('/article/' + a.id + '/') %>"><%= a.title %></a></dt>
+          <dd><%= a.desc %></dd>
+        </div>
       </dl>
       <% }); %>
-      <div class="clear"></div>
+      <%- partial('_partial/pager') %>
     </div>
-    <%- partial('_partial/pager') %>
   </div>
-  <div class="clear"></div>
 </div>

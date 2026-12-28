@@ -1,87 +1,121 @@
----
-layout: layout
----
-<div id="index" class="wrap mb">
-  <div class="slideShow">
-    <ul class="slides">
-      <% (theme.slides || []).forEach(function(s, i){ %>
-      <li class="s<%= (i % 3) + 1 %> <%= i === 0 ? 'active' : '' %>">
-        <a href="<%- url_for(s.url) %>" title="<%= s.title %>">
-          <span class="slideTx">
-            <span class="sTitle"><%= s.title %></span>
-            <% if (s.desc) { %><span class="sDesc"><%= s.desc %></span><% } %>
-            <% if (s.btn) { %><span class="sBtn"><%= s.btn %></span><% } %>
-          </span>
-        </a>
-      </li>
-      <% }); %>
-    </ul>
-    <div class="arrows">
-      <a href="javascript:;" class="prev" data-slide="prev">‹</a>
-      <a href="javascript:;" class="next" data-slide="next">›</a>
-    </div>
-    <div class="dots">
-      <% (theme.slides || []).forEach(function(s, i){ %>
-      <a href="javascript:;" class="<%= i === 0 ? 'active' : '' %>" data-slide-to="<%= i %>"><%= i + 1 %></a>
-      <% }); %>
-    </div>
-  </div>
+<div id="index">
+  <section class="hero">
+    <div class="wrap">
+      <div class="heroIn">
+        <div class="heroCopy">
+          <p class="heroKicker">Digital Gazetteer Archive · 影印馆藏</p>
+          <h1 class="heroTitle">按地域检索<br>一部县的<b>全部记忆</b></h1>
+          <p class="heroLead"><%= page.siteData.description %></p>
 
-  <div id="indexLeft">
-    <div class="incBox">
-      <h3><a href="<%- url_for('/product_category/') %>">县志展示</a></h3>
-      <ul class="recommendProduct">
-        <% page.featured.forEach(function(p, i){ %>
-        <li class="<%= ((i + 1) % 4 === 0) ? 'clearBorder' : '' %>">
-          <p class="img"><a href="<%- url_for('/product/' + p.id + '/') %>"><img src="<%- url_for(p.thumb || p.cover) %>"<% if (p.coverOrigin) { %> data-origin="<%= p.coverOrigin %>"<% } %> alt="<%= p.name %>PDF下载" width="135" height="135" loading="lazy"></a></p>
-          <p class="name"><a href="<%- url_for('/product/' + p.id + '/') %>" title="<%= p.title %>"><%= p.name %> PDF下载</a></p>
-          <p class="price"><span class="price"><em class="cur">¥</em><%= p.price %></span></p>
-        </li>
-        <% }); %>
-      </ul>
-    </div>
+          <form class="heroSearch" method="get" action="<%- url_for('/search/') %>" role="search">
+            <input type="text" name="s" placeholder="输入县名、旧地名或省份，如：铁岭、宁海州、广东" aria-label="检索县志" autocomplete="off" maxlength="128">
+            <button type="submit">检索馆藏</button>
+          </form>
 
-    <div class="incBox">
-      <h3>关于本站</h3>
-      <div class="about">
-        <div class="pic">
-          <img src="<%- url_for('/images/about.svg') %>" alt="<%= page.siteData.name %>" style="width:120px;height:154px;object-fit:cover">
+          <p class="heroHot">
+            <span>常检索：</span>
+            <% (page.hotCategories || []).forEach(function(c){ %>
+            <a href="<%- url_for('/product_category/' + c.id + '/') %>"><%= c.name %></a>
+            <% }); %>
+            <a href="<%- url_for('/product_category/') %>">全部地域</a>
+          </p>
+
+          <div class="heroStats">
+            <div><b><%= (page.stats && page.stats.products) || '10000+' %></b><span>馆藏部数</span></div>
+            <div><b><%= (page.stats && page.stats.categories) || '30+' %></b><span>地域分册</span></div>
+            <div><b><%= (page.stats && page.stats.articles) || '1000+' %></b><span>方志文章</span></div>
+          </div>
         </div>
-        <dl>
-          <dt><%= page.siteData.name %></dt>
-          <dd><%= page.siteData.description %></dd>
-        </dl>
-        <a href="<%- url_for('/about/') %>" class="aboutBtn">查看详细关于本站</a>
-        <div class="clear"></div>
+
+        <div class="heroStack" aria-hidden="true">
+          <% page.featured.slice(0, 3).forEach(function(item){ %>
+          <figure>
+            <img src="<%- item.thumb %>" alt="<%= item.name %>" data-origin="<%- item.originThumb || '' %>" loading="<%= item === page.featured[0] ? 'eager' : 'lazy' %>">
+          </figure>
+          <% }); %>
+        </div>
       </div>
     </div>
-  </div>
+  </section>
 
-  <div id="indexRight">
-    <div class="incBox">
-      <h3><a href="<%- url_for('/article_category/') %>">新闻中心</a></h3>
-      <ul class="recommendArticle">
-        <% page.news.forEach(function(a, i){ %>
-        <li class="<%= (i === page.news.length - 1) ? 'last' : '' %>">
-          <b><%= a.date.slice(5) %></b>
-          <a href="<%- url_for('/article/' + a.id + '/') %>" title="<%= a.title %>"><%= a.title %></a>
+  <section class="sec">
+    <div class="wrap">
+      <div class="secHead">
+        <h2>按地域浏览</h2>
+        <span class="secNote">方志以地域为纲，先选地域，再挑县份</span>
+        <a class="secMore" href="<%- url_for('/product_category/') %>">全部地域</a>
+      </div>
+      <div class="regionGrid">
+        <% page.geoCategories.slice(0, 24).forEach(function(c){ %>
+        <a href="<%- url_for('/product_category/' + c.id + '/') %>"><span><%= c.name %></span><em><%= c.total %></em></a>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="secHead">
+        <h2>馆藏精选</h2>
+        <span class="secNote">据馆藏热度与版本完整度挑选</span>
+        <a class="secMore" href="<%- url_for('/product_category/') %>">浏览全部</a>
+      </div>
+      <ul class="shelf">
+        <% page.featured.slice(0, 8).forEach(function(item){ %>
+        <li>
+          <a class="img" href="<%- item.url %>">
+            <img src="<%- item.thumb %>" alt="<%= item.name %>" data-origin="<%- item.originThumb || '' %>" loading="lazy">
+          </a>
+          <span class="name"><a href="<%- item.url %>"><%= item.name %></a></span>
+          <span class="price"><i class="cur">¥</i><%= item.priceText %></span>
         </li>
         <% }); %>
       </ul>
     </div>
+  </section>
 
-    <div class="incBox">
-      <div class="contactCard">
-        <h3>联系我们</h3>
-        <dl>
-          <dt>微信/QQ</dt><dd><%= page.siteData.qq %></dd>
-          <dt>邮箱</dt><dd><%= page.siteData.email %></dd>
-          <dt>工作时间</dt><dd><%= page.siteData.work_time %></dd>
-          <% if (page.siteData.address) { %><dt>地址</dt><dd><%= page.siteData.address %></dd><% } %>
-        </dl>
-        <div class="clear"></div>
+  <section class="sec">
+    <div class="wrap">
+      <div class="bandTwo">
+        <div>
+          <div class="secHead">
+            <h2>方志资讯</h2>
+            <a class="secMore" href="<%- url_for('/article_category/') %>">更多文章</a>
+          </div>
+          <ul class="newsList">
+            <% page.news.forEach(function(a, i){ %>
+            <li>
+              <b><%= a.dateText || '' %></b>
+              <a href="<%- a.url %>"><%= a.title %></a>
+            </li>
+            <% }); %>
+          </ul>
+        </div>
+
+        <div>
+          <div class="secHead">
+            <h2>关于本站</h2>
+          </div>
+          <div class="aboutCard">
+            <div class="abTop">
+              <% if (page.featured[0]) { %>
+              <a class="abPic" href="<%- url_for('/about/') %>"><img src="<%- page.featured[0].thumb %>" alt="馆藏影印本" data-origin="<%- page.featured[0].originThumb || '' %>" loading="lazy"></a>
+              <% } %>
+              <div>
+                <h3><%= page.siteData.name %></h3>
+                <p>影印本方志按地域归档，提供 PDF 电子版供学术检索与寻根查阅；所有扫描件保留原书版式与页码，不作删改。</p>
+              </div>
+            </div>
+            <a class="abLink" href="<%- url_for('/about/') %>">查看馆藏说明 →</a>
+            <dl class="contactMini">
+              <div><dt>微信 / QQ</dt><dd><%= page.siteData.qq %></dd></div>
+              <div><dt>邮箱</dt><dd><%= page.siteData.email %></dd></div>
+              <div><dt>服务时间</dt><dd><%= page.siteData.work_time %></dd></div>
+              <div><dt>获取方式</dt><dd><a href="<%- url_for('/notice/') %>">见下载须知</a></dd></div>
+            </dl>
+          </div>
+        </div>
       </div>
     </div>
-  </div>
-  <div class="clear"></div>
+  </section>
 </div>

@@ -1,136 +1,126 @@
-/* 县志站模板前端脚本：幻灯片、导航下拉、收藏、浮动客服、检索 */
+/* 中国县志大全 · 数字方志馆 前端脚本
+   模块：馆头吸顶 / 抽屉与检索开关 / 公告折叠 / 列表排序与价格筛选 / 站内检索 / 客服与回顶 / 图片骨架与源站兜底 */
 (function () {
   'use strict';
 
-  /* ---------- 幻灯片 ---------- */
-  function initSlider() {
-    var box = document.querySelector('.slideShow');
-    if (!box) return;
-    var slides = [].slice.call(box.querySelectorAll('.slides li'));
-    if (slides.length < 2) return;
-    var dots = [].slice.call(box.querySelectorAll('.dots a'));
-    var idx = 0;
-    var timer = null;
+  var mqMobile = function () { return window.matchMedia('(max-width: 720px)').matches; };
 
-    function show(n) {
-      idx = (n + slides.length) % slides.length;
-      slides.forEach(function (s, i) { s.classList.toggle('active', i === idx); });
-      dots.forEach(function (d, i) { d.classList.toggle('active', i === idx); });
+  /* ---------- 馆头吸顶阴影 ---------- */
+  function initSticky() {
+    var head = document.getElementById('masthead');
+    if (!head) return;
+    var on = false;
+    function check() {
+      var should = window.pageYOffset > 6;
+      if (should !== on) { on = should; head.classList.toggle('isStuck', should); }
     }
-    function play() {
-      stop();
-      timer = setInterval(function () { show(idx + 1); }, 5000);
-    }
-    function stop() { if (timer) { clearInterval(timer); timer = null; } }
-
-    var prev = box.querySelector('[data-slide="prev"]');
-    var next = box.querySelector('[data-slide="next"]');
-    if (prev) prev.addEventListener('click', function () { show(idx - 1); play(); });
-    if (next) next.addEventListener('click', function () { show(idx + 1); play(); });
-    dots.forEach(function (d) {
-      d.addEventListener('click', function () {
-        show(parseInt(d.getAttribute('data-slide-to'), 10) || 0);
-        play();
-      });
-    });
-    box.addEventListener('mouseenter', stop);
-    box.addEventListener('mouseleave', play);
-    play();
+    window.addEventListener('scroll', check, { passive: true });
+    check();
   }
 
-  /* ---------- 导航二级菜单 ---------- */
-  function initNav() {
-    var items = document.querySelectorAll('#mainNav li.hasSub');
-    [].forEach.call(items, function (li) {
-      li.addEventListener('mouseenter', function () { li.classList.add('hover'); });
-      li.addEventListener('mouseleave', function () { li.classList.remove('hover'); });
-      var t = li.querySelector('.subToggle');
-      if (!t) return;
-      // 小屏：点箭头展开子栏目，父级链接仍可点击进入栏目首页
-      function toggle(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        // 小屏导航是横向滚动容器，子菜单若留在 li 内会被裁掉，这里挂到 #mainNav 上
-        var ul = li.querySelector('ul');
-        var nav = document.getElementById('mainNav');
-        if (ul && nav && window.matchMedia('(max-width: 640px)').matches && ul.parentNode !== nav) {
-          nav.appendChild(ul);
-        }
-        var willOpen = !li.classList.contains('open');
-        [].forEach.call(document.querySelectorAll('#mainNav li.open'), function (o) { o.classList.remove('open'); });
-        [].forEach.call(document.querySelectorAll('#mainNav > ul'), function (o) { o.classList.remove('isOpen'); });
-        li.classList.toggle('open', willOpen);
-        if (ul && ul.parentNode === nav) {
-          ul.classList.toggle('isOpen', willOpen);
-          if (willOpen) li.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
-        }
+  /* ---------- 抽屉菜单 / 手机检索 ---------- */
+  function initMast() {
+    var menu = document.getElementById('menuBtn');
+    var drawer = document.getElementById('drawer');
+    var searchToggle = document.getElementById('searchToggle');
+    var body = document.body;
+
+    function setDrawer(open) {
+      body.classList.toggle('drawerOpen', open);
+      if (drawer) drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+      if (menu) menu.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        body.classList.remove('searchOpen');
+        if (searchToggle) searchToggle.setAttribute('aria-expanded', 'false');
+        var first = drawer && drawer.querySelector('input');
+        if (first && mqMobile()) setTimeout(function () { first.focus(); }, 120);
       }
-      t.addEventListener('click', toggle);
-      t.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') toggle(e);
+    }
+
+    if (menu) {
+      menu.addEventListener('click', function () {
+        setDrawer(!body.classList.contains('drawerOpen'));
       });
-    });
+    }
 
-    // 小屏：把当前栏目滚进可视区，避免深色胶囊卡在屏幕边缘
-    if (window.matchMedia('(max-width: 640px)').matches) {
-      var cur = document.querySelector('#mainNav .nav li.cur');
-      if (cur) {
-        var nb = cur.getBoundingClientRect();
-        if (nb.left < 0 || nb.right > window.innerWidth) {
-          cur.scrollIntoView({ block: 'nearest', inline: 'center' });
+    if (searchToggle) {
+      searchToggle.addEventListener('click', function () {
+        var open = !body.classList.contains('searchOpen');
+        body.classList.toggle('searchOpen', open);
+        searchToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) {
+          setDrawer(false);
+          var input = document.querySelector('.mastSearch input');
+          if (input) setTimeout(function () { input.focus(); }, 120);
         }
-      }
+      });
     }
 
-    // 点浮层外部或按 Esc 收起子菜单
-    function closeAll() {
-      [].forEach.call(document.querySelectorAll('#mainNav li.open'), function (o) { o.classList.remove('open'); });
-      [].forEach.call(document.querySelectorAll('#mainNav > ul.isOpen'), function (o) { o.classList.remove('isOpen'); });
-    }
-    var nav = document.getElementById('mainNav');
     document.addEventListener('click', function (e) {
-      if (nav && nav.contains(e.target)) return;
-      closeAll();
+      if (body.classList.contains('drawerOpen') && drawer && !drawer.contains(e.target) && menu && !menu.contains(e.target)) {
+        setDrawer(false);
+      }
+      if (body.classList.contains('searchOpen')) {
+        var box = document.querySelector('.mastSearch');
+        if (box && !box.contains(e.target) && searchToggle && !searchToggle.contains(e.target)) {
+          body.classList.remove('searchOpen');
+          searchToggle.setAttribute('aria-expanded', 'false');
+        }
+      }
     });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      setDrawer(false);
+      body.classList.remove('searchOpen');
+      if (searchToggle) searchToggle.setAttribute('aria-expanded', 'false');
+    });
+
+    // 视口回到桌面宽度时清掉移动态
+    window.addEventListener('resize', function () {
+      if (!mqMobile()) {
+        setDrawer(false);
+        body.classList.remove('searchOpen');
+        if (searchToggle) searchToggle.setAttribute('aria-expanded', 'false');
+      }
+    });
   }
 
-  /* ---------- 收藏本站 ---------- */
-  function initFav() {
-    var btn = document.getElementById('favBtn');
-    if (!btn) return;
+  /* ---------- 公告折叠（仅手机） ---------- */
+  function initNotice() {
+    var bar = document.querySelector('.noticeBar');
+    var btn = document.getElementById('ntToggle');
+    if (!bar || !btn) return;
+    if (!mqMobile()) { btn.style.display = 'none'; return; }
+    var text = bar.querySelector('.marquee span');
+    if (text && text.scrollHeight <= text.clientHeight + 2) { btn.style.display = 'none'; return; }
     btn.addEventListener('click', function () {
-      try {
-        if (window.sidebar && window.sidebar.addPanel) {
-          window.sidebar.addPanel(document.title, location.href, '');
-        } else if (window.external && ('AddFavorite' in window.external)) {
-          window.external.AddFavorite(location.href, document.title);
-        } else {
-          alert('请使用 Ctrl + D（Mac 为 Command + D）将本站加入收藏夹。');
-        }
-      } catch (e) {
-        alert('请使用 Ctrl + D 将本站加入收藏夹。');
-      }
+      var open = bar.classList.toggle('open');
+      btn.textContent = open ? '收起' : '展开';
     });
   }
 
   /* ---------- 浮动客服 + 回到顶部 ---------- */
   function initService() {
     var box = document.getElementById('onlineService');
-    if (!box) return;
-    var handle = document.getElementById('osHandle');
-    if (handle) {
-      handle.addEventListener('click', function () { box.classList.toggle('open'); });
-      document.addEventListener('click', function (e) {
-        if (!box.contains(e.target)) box.classList.remove('open');
-      });
+    if (box) {
+      var handle = document.getElementById('osHandle');
+      if (handle) {
+        handle.addEventListener('click', function (e) {
+          e.stopPropagation();
+          box.classList.toggle('open');
+        });
+        document.addEventListener('click', function (e) {
+          if (!box.contains(e.target)) box.classList.remove('open');
+        });
+      }
     }
     var top = document.getElementById('goTop');
     if (top) {
       top.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
       window.addEventListener('scroll', function () {
-        top.classList.toggle('show', window.pageYOffset > 400);
-      });
+        top.classList.toggle('show', window.pageYOffset > 460);
+      }, { passive: true });
     }
   }
 
@@ -155,6 +145,15 @@
       });
     }
 
+    function hl(s) {
+      var safe = esc(s);
+      if (!keyword) return safe;
+      try {
+        var re = new RegExp('(' + keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+        return safe.replace(re, '<em>$1</em>');
+      } catch (e) { return safe; }
+    }
+
     fetch(window.SEARCH_INDEX_URL)
       .then(function (r) { return r.json(); })
       .then(function (data) {
@@ -175,16 +174,17 @@
         }
 
         if (!kw) {
-          stat.textContent = '请输入关键词开始检索，例如“唐县”“无极”“乾隆”。共收录 ' +
+          stat.textContent = '输入地名或书名开始检索，例如“唐县”“无极”“乾隆”。馆内现有 ' +
             data.products.length + ' 部书目、' + data.articles.length + ' 篇文章。';
           return;
         }
 
-        stat.innerHTML = '关键词“<b>' + esc(keyword) + '</b>”匹配到 ' + hits.length +
-          ' 条结果（书目 ' + products.length + ' 部、文章 ' + articles.length + ' 篇）。';
+        stat.innerHTML = '关键词“<b>' + esc(keyword) + '</b>”匹配 <b>' + hits.length + '</b> 条 · 书目 ' +
+          hits.filter(function (h) { return h.type === 'product'; }).length + ' 部 · 文章 ' +
+          hits.filter(function (h) { return h.type === 'article'; }).length + ' 篇';
 
         if (!hits.length) {
-          list.innerHTML = '<li class="empty">没有找到匹配的条目。可以尝试只输入地名（如“唐县”），或联系客服代查。</li>';
+          list.innerHTML = '<li class="empty">没有匹配的条目。可只输入地名（如“唐县”）再试，或联系客服代查代找。</li>';
           return;
         }
 
@@ -193,22 +193,24 @@
             var p = h.p;
             return '<li>' +
               '<span class="thumb"><img src="' + esc(p.t || p.c) + '" alt="' + esc(p.n) + '" loading="lazy"></span>' +
-              '<p class="name"><a href="' + esc(p.u) + '">' + esc(p.n) + ' PDF下载</a></p>' +
+              '<div>' +
+              '<p class="name"><a href="' + esc(p.u) + '">' + hl(p.n) + ' PDF下载</a></p>' +
               '<p class="meta">' + esc(p.p) + (p.v ? ' · ' + esc(p.v) : '') + ' · PDF 电子影印版</p>' +
-              '</li>';
+              '</div></li>';
           }
           var a = h.a;
           return '<li>' +
-            '<p class="name"><a href="' + esc(a.u) + '">' + esc(a.t) + '</a></p>' +
-            '<p class="meta">' + esc(a.d) + ' · 县志资讯</p>' +
-            '</li>';
+            '<span class="thumb"></span>' +
+            '<div>' +
+            '<p class="name"><a href="' + esc(a.u) + '">' + hl(a.t) + '</a></p>' +
+            '<p class="meta">' + esc(a.d) + ' · 方志资讯</p>' +
+            '</div></li>';
         }).join('');
       })
       .catch(function () {
         if (stat) stat.textContent = '检索索引加载失败，请刷新页面重试。';
       });
   }
-
 
   /* ---------- 列表工具条：排序 / 价格区间（纯前端，只作用于当前页） ---------- */
   function initListBar() {
@@ -221,13 +223,11 @@
     var countEl = document.querySelector('[data-list-count]');
     var state = { sort: 'default', band: 'all' };
 
-    var order = items.slice();
-
     function priceOf(el) { return parseFloat(el.getAttribute('data-price')) || 0; }
 
     function apply() {
       var shown = 0;
-      order.forEach(function (el) {
+      items.forEach(function (el) {
         var p = priceOf(el);
         var ok = true;
         if (state.band === '0-10') ok = p <= 10;
@@ -274,46 +274,20 @@
     apply();
   }
 
-  /* ---------- 小屏搜索占位文案收敛 ---------- */
-  function initMobileSearchHint() {
-    if (!window.matchMedia('(max-width: 640px)').matches) return;
-    [].forEach.call(document.querySelectorAll('.searchBox .keyword'), function (input) {
-      if (input.placeholder && input.placeholder.length > 8) input.placeholder = '搜索县志地名';
-    });
-  }
-
-  /* ---------- 小屏公告折叠 ---------- */
-  function initNotice() {
-    var bar = document.querySelector('.noticeBar');
-    var btn = document.getElementById('ntToggle');
-    if (!bar || !btn) return;
-    if (!window.matchMedia('(max-width: 640px)').matches) return;
-    btn.addEventListener('click', function () {
-      var open = bar.classList.toggle('open');
-      btn.textContent = open ? '收起' : '展开';
-    });
-  }
-
-  /* ---------- 详情页移动端底部操作条：滚过首屏后出现 ---------- */
-  function initMobileCta() {
-    var cta = document.getElementById('mobileCta');
-    if (!cta) return;
-    var ask = document.querySelector('.btnAsk');
-    var askVisible = ask && ask.offsetParent !== null;
-    var on = false;
-    function check() {
-      // 页内咨询按钮滚出视口后再浮出底部条，避免同屏两个一样的入口
-      var should = askVisible ? ask.getBoundingClientRect().bottom < 8 : true;
-      if (should !== on) { on = should; cta.classList.toggle('isOn', should); }
-    }
-    window.addEventListener('scroll', check, { passive: true });
-    check();
-  }
-
-  /* ---------- 图片骨架：加载中给浅灰流光，加载完淡入 ---------- */
+  /* ---------- 图片：骨架 + 图床失败回退源站 ---------- */
   function initImageSkeleton() {
     var imgs = [].slice.call(document.querySelectorAll('img'));
     imgs.forEach(function (img) {
+      var origin = img.getAttribute('data-origin');
+      if (origin) {
+        img.addEventListener('error', function onErr() {
+          img.removeEventListener('error', onErr);
+          if (img.getAttribute('data-fallback') === '1') return;
+          img.setAttribute('data-fallback', '1');
+          img.removeAttribute('data-origin');
+          img.src = origin;
+        });
+      }
       if (img.complete && img.naturalWidth > 0) { img.classList.add('isLoaded'); return; }
       img.classList.add('isLoading');
       function done() {
@@ -327,17 +301,28 @@
     });
   }
 
+  /* ---------- 导航当前栏目若被挤出可视区，横向滚到中间 ---------- */
+  function initRegionBar() {
+    [].forEach.call(document.querySelectorAll('.regionBar'), function (bar) {
+      var cur = bar.querySelector('a.cur');
+      if (!cur) return;
+      var b = cur.getBoundingClientRect();
+      var w = bar.getBoundingClientRect();
+      if (b.left < w.left || b.right > w.right) {
+        bar.scrollLeft += (b.left - w.left) - (w.width - b.width) / 2;
+      }
+    });
+  }
+
   function boot() {
-    initSlider();
-    initNav();
-    initFav();
+    initSticky();
+    initMast();
+    initNotice();
     initService();
     initSearch();
     initListBar();
-    initMobileSearchHint();
-    initNotice();
-    initMobileCta();
     initImageSkeleton();
+    initRegionBar();
   }
 
   if (document.readyState === 'loading') {
