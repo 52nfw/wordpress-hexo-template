@@ -28,11 +28,14 @@ layout: layout
 
       <div class="productContent">
         <h3>县志介绍</h3>
-        <div class="bookMeta">
-          <% Object.keys(page.p.meta).forEach(function(k){ if (page.p.meta[k]) { %>
-          <b><%= k %>：</b><%= page.p.meta[k] %><br>
+        <% var mk = page.p.meta || {}; if (Object.keys(mk).length) { %>
+        <dl class="bookMeta">
+          <% Object.keys(mk).forEach(function(k){ if (mk[k]) { %>
+          <dt><%= k %></dt>
+          <dd><%= mk[k] %></dd>
           <% } }); %>
-        </div>
+        </dl>
+        <% } %>
         <% if (page.content && page.content.html) { %>
         <div class="intro rawIntro">
           <%- page.content.html %>

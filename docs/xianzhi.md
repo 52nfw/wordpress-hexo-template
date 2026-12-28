@@ -313,3 +313,11 @@ python3 tools/import_covers.py --src ~/covers
 - 产物：`product_meta.json`（按固定顺序：书名/作者/卷数/册数/版本/出版/出版时间/丛刊/格式/大小/页码/…）与更新后的 `product_content.json`；`scripts/xianzhi_generator.js` 里 `meta: productMeta[id] || p.meta` 优先用新数据。
 
 统计（2026-12-28 全量）：10,525 条中 7,202 条正文自带著录块，3,323 条源站本身只有书名/格式，退回旧字段；正文<120 字 3,170 条，仍由模板补写说明。
+
+## 4.11 UI 与可维护性（2026-12-28）
+
+- **设计令牌**：`style.css` 顶部 `:root` 统一了 `--brand/--accent/--text/--mute/--line/--bg/--card/--soft`、`--radius-s|m|l`、`--shadow-s|m`、`--space`、`--font-read`。换主题色、圆角、阴影只改这一处，其余样式引用变量。
+- **组件复用**：沿用现有 class 不新增私有样式——`.incBox h3`/`.treeBox h3` 统一“朱红竖线 + 细分割线”的区块标题；`.bookMeta` 改成 `<dl>` 两列定义表（84px 标签 + 自适应值），桌面两列、≤640px 收成 62px 标签列；`.tips` 统一为浅金提示卡；`.lift` 统一为胶囊；`.pager a` 统一为按钮；`.btn`、`.btnAsk dd a` 统一圆角。
+- **正文可读性**：详情与文章正文 `text-align: left`（此前 justify 在中文里出现大字距）、15px/1.95、段距 14px；书影图 `max-width: min(100%, 680px)` 居中并加细边框与浅阴影，移动端缩到 100%。
+- **列表/首页**：书名卡片化（白底 + 1px 边框 + 圆角 10 + hover 抬升），列表页卡片同源样式，避免两套写法。
+- **移动端增量**：所有新增样式只在 640px 断点内做收窄覆盖，不复制整段规则；`#onlineService` 在窄屏隐藏，保留底部联系方式。
