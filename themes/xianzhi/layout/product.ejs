@@ -19,8 +19,8 @@ layout: layout
         <dl class="btnAsk">
           <dt>购买咨询：</dt>
           <dd>
-            <a href="<%- url_for('/contact/') %>">微信/QQ 咨询</a>
-            <a href="mailto:<%= page.siteData.email %>?subject=<%= encodeURIComponent(page.p.name + 'PDF下载') %>" class="mail">邮件咨询</a>
+            <a href="<%- url_for('/contact/') %>" class="ask"><i class="ico icoWechat" aria-hidden="true"></i>微信咨询</a>
+            <a href="mailto:<%= page.siteData.email %>?subject=<%= encodeURIComponent(page.p.name + 'PDF下载') %>" class="mail"><i class="ico icoMail" aria-hidden="true"></i>邮件咨询</a>
           </dd>
         </dl>
       </div>

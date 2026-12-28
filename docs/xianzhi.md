@@ -332,3 +332,9 @@ python3 tools/import_covers.py --src ~/covers
 - 文章页：发布时间/点击数做成胶囊，相关阅读做成卡片；页脚压暗一档。
 - 可访问性：`a:focus-visible` / `input:focus-visible` 2px 焦点环、`::selection` 用品牌色 15% 透明、`prefers-reduced-motion` 下关闭过渡。
 - 桌面列表页与移动端均截图回归：`/`、`/product_category/7/`、`/product/11151/`、`/article/3702/` 图片破坏数 0。
+
+### 4.11.2 交互增强（2026-12-28 深夜）
+
+- **列表工具条**（`_partial/list_toolbar.ejs`，纯前端）：默认/价格低到高/价格高到低 + 价格区间（≤10 元、10–25 元、25 元以上）+ “本页 x / y 部”。卡片带 `data-price`，`site.js` 的 `initListBar()` 做 DOM 排序与过滤，不请求后端；筛不出结果时显示空态文案。已验证：`/product_category/21/` 排序后 `[20,20,20,20,20,15,15,10…]` 正确降序。
+- **详情页按钮**：文案缩短为「微信咨询 / 邮件咨询」，加 14px 线性图标（内联 SVG，不引外部资源），邮件按钮改描边金色，移动端字号 12.5px。
+- **图片骨架屏**：`site.js` 的 `initImageSkeleton()` 给未完成加载的 `<img>` 加 `.isLoading`（浅灰流光），load/error 后切换 `.isLoaded`；`prefers-reduced-motion` 下不动画。图片不透明，加载失败也不会留下白块或隐藏内容。

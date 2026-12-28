@@ -1,5 +1,5 @@
 <% page.items.forEach(function(p, i){ %>
-<dl class="<%= (i % 2 === 1) ? 'last' : '' %>">
+<dl class="<%= (i % 2 === 1) ? 'last' : '' %>" data-price="<%= p.price %>" data-size="<%= (p.summary || '').replace(/[^0-9.]/g, '') %>">
   <dt>
     <a href="<%- url_for('/product/' + p.id + '/') %>"><img src="<%- url_for(p.thumb || p.cover) %>"<% if (p.coverOrigin) { %> data-origin="<%= p.coverOrigin %>"<% } %> alt="<%= p.name %>PDF下载" width="133" height="133" loading="lazy"></a>
   </dt>

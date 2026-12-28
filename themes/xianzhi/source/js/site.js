@@ -175,12 +175,95 @@
       });
   }
 
+
+  /* ---------- 列表工具条：排序 / 价格区间（纯前端，只作用于当前页） ---------- */
+  function initListBar() {
+    var bar = document.querySelector('[data-list-bar]');
+    var list = document.querySelector('.productList');
+    if (!bar || !list) return;
+    var items = [].slice.call(list.querySelectorAll('dl[data-price]'));
+    if (!items.length) return;
+    var empty = document.querySelector('[data-list-empty]');
+    var countEl = document.querySelector('[data-list-count]');
+    var state = { sort: 'default', band: 'all' };
+
+    var order = items.slice();
+
+    function priceOf(el) { return parseFloat(el.getAttribute('data-price')) || 0; }
+
+    function apply() {
+      var shown = 0;
+      order.forEach(function (el) {
+        var p = priceOf(el);
+        var ok = true;
+        if (state.band === '0-10') ok = p <= 10;
+        else if (state.band === '10-25') ok = p > 10 && p <= 25;
+        else if (state.band === '25-') ok = p > 25;
+        el.classList.toggle('none', !ok);
+        if (ok) shown++;
+      });
+      if (empty) empty.classList.toggle('none', shown > 0);
+      if (countEl) countEl.textContent = '本页 ' + shown + ' / ' + items.length + ' 部';
+    }
+
+    function sortBy(kind) {
+      if (kind === 'default') {
+        items.forEach(function (el) { list.insertBefore(el, empty || null); });
+        return;
+      }
+      var sorted = items.slice().sort(function (a, b) {
+        return kind === 'price-asc' ? priceOf(a) - priceOf(b) : priceOf(b) - priceOf(a);
+      });
+      sorted.forEach(function (el) { list.insertBefore(el, empty || null); });
+    }
+
+    bar.addEventListener('click', function (e) {
+      var chip = e.target.closest ? e.target.closest('.lbChip') : null;
+      if (!chip) return;
+      e.preventDefault();
+      if (chip.hasAttribute('data-sort')) {
+        state.sort = chip.getAttribute('data-sort');
+        [].forEach.call(bar.querySelectorAll('[data-sort]'), function (c) {
+          c.classList.toggle('isOn', c === chip);
+        });
+        sortBy(state.sort);
+      } else if (chip.hasAttribute('data-price')) {
+        state.band = chip.getAttribute('data-price');
+        [].forEach.call(bar.querySelectorAll('[data-price]'), function (c) {
+          c.classList.toggle('isOn', c === chip);
+        });
+      }
+      apply();
+    });
+
+    apply();
+  }
+
+  /* ---------- 图片骨架：加载中给浅灰流光，加载完淡入 ---------- */
+  function initImageSkeleton() {
+    var imgs = [].slice.call(document.querySelectorAll('img'));
+    imgs.forEach(function (img) {
+      if (img.complete && img.naturalWidth > 0) { img.classList.add('isLoaded'); return; }
+      img.classList.add('isLoading');
+      function done() {
+        img.classList.remove('isLoading');
+        img.classList.add('isLoaded');
+        img.removeEventListener('load', done);
+        img.removeEventListener('error', done);
+      }
+      img.addEventListener('load', done);
+      img.addEventListener('error', done);
+    });
+  }
+
   function boot() {
     initSlider();
     initNav();
     initFav();
     initService();
     initSearch();
+    initListBar();
+    initImageSkeleton();
   }
 
   if (document.readyState === 'loading') {

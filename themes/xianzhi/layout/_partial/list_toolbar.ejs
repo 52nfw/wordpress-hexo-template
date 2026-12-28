@@ -1,0 +1,17 @@
+<%# 列表工具条：排序 + 价格区间（纯前端，作用于当前页） %>
+<div class="listBar" data-list-bar>
+  <div class="lbGroup">
+    <span class="lbLabel">排序</span>
+    <a href="javascript:;" class="lbChip isOn" data-sort="default">默认</a>
+    <a href="javascript:;" class="lbChip" data-sort="price-asc">价格低到高</a>
+    <a href="javascript:;" class="lbChip" data-sort="price-desc">价格高到低</a>
+  </div>
+  <div class="lbGroup">
+    <span class="lbLabel">价格</span>
+    <a href="javascript:;" class="lbChip isOn" data-price="all">全部</a>
+    <a href="javascript:;" class="lbChip" data-price="0-10">≤10 元</a>
+    <a href="javascript:;" class="lbChip" data-price="10-25">10–25 元</a>
+    <a href="javascript:;" class="lbChip" data-price="25-">25 元以上</a>
+  </div>
+  <span class="lbCount" data-list-count></span>
+</div>

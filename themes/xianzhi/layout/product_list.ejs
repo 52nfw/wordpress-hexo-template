@@ -5,8 +5,10 @@ layout: layout
   <%- partial('_partial/sidebar_product') %>
   <div id="pageIn">
     <%- partial('_partial/breadcrumb') %>
+    <%- partial('_partial/list_toolbar') %>
     <div class="productList">
       <%- partial('_partial/product_card') %>
+      <div class="listEmpty none" data-list-empty>当前筛选下没有书目，换个价格区间试试。</div>
       <div class="clear"></div>
     </div>
     <%- partial('_partial/pager') %>
