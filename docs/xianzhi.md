@@ -420,3 +420,56 @@ python3 tools/import_covers.py --src ~/covers
 - 实测 `product/11151`：h1「广州城坊志（上下册）」，著录 9 行（作者/卷数/册数/版本/出版/丛刊/格式/大小/页码），此前为 7 行且书名重复。
 
 补充（同日）：列表卡片副行收敛为「地域 · 大小 · PDF」，版本/丛书等长字段只留在详情著录；卡片与详情 `alt` 同用展示名；手机详情页隐藏右下浮动客服（底部已有常驻咨询条，避免两个重复入口）。
+
+### 4.14 深色模式 / 封面直链 / 联系方式统一（2026-12-29）
+
+**一、手机深色模式（跟随系统）**
+
+做法：先做「颜色令牌化」再上暗色。原先散落在样式里的 30 余处 `#fff / #f7f3e8 / #f6f1e4 / #ece7da / #7a3a30` 全部收敛成变量，浅色值留在 `:root`，暗色值写在 `@media (prefers-color-scheme: dark)` 的 `:root` 里覆盖。
+
+| 令牌 | 浅色 | 深色 | 用途 |
+| --- | --- | --- | --- |
+| `--solid` / `--solid-fg` | `#151d1a` / `#f7f3e8` | `#e7e2d3` / `#141714` | 实心按钮、当前项胶囊、分页「下一页」（暗色下整体反转为浅底深字） |
+| `--paper` / `--paper-2` | `#f7f4ec` / `#fbf9f3` | `#121513` / `#191d19` | 纸面与卡片底 |
+| `--cover-bg` | `#fff` | `#e4ddcc` | 书影衬底（扫描件本身浅色，衬底也跟着降亮度） |
+| `--field-bg` | `#fff` | `#1c211d` | 检索输入框 |
+| `--meta-bg` | `rgba(239,233,220,.45)` | `rgba(255,255,255,.05)` | 著录表字段名列 |
+| `--notice-bg/fg/link/border` | 浅粉/赭红 | `#2b1d19` / 墨底暖红 | 公告条 |
+| `--head-bg` / `--bar-bg` | 半透明纸色 | 半透明墨色 | 吸顶栏、手机详情底部条 |
+| `--skel` / `--raise` / `--chip-bg` | 纸灰 / 白 | 墨灰 / 微光白 | 图片骨架、hover 底、胶囊底 |
+
+另外：`color-scheme: dark` + 双 `theme-color`（浅 `#f7f4ec` / 暗 `#121513`）；`body::before` 纸纹在暗色下 `opacity:.18`；书影与正文扫描图 `filter: brightness(.93~.94) saturate(.92)` 降低夜间刺眼；首页/页脚印章在暗色下改浅底深字；输入框 `:focus` 从 `--ink`（暗色下是纯白）改为 `--ink-3`，避免像高光描边。
+
+**二、封面加载：把 302 跳转换成直链**
+
+排查结论（可复查）：封面统一是 `https://pic1.imgdb.cn/i/<id>.jpg`，每次 302 到 `https://files.superbed.cn/proxy/<hash>`。
+
+- `curl -w` 实测同一张图：短链 TTFB 0.68s / 直链 TTFB 0.35s；HEAD 与 GET 一致，瓶颈在图床服务端首字节，不在本站 HTML/JS。
+- Playwright 390×844 对比（同页 10 张封面）：短链 `imgAvg 697ms`、`load 840ms`；把 8 张换成直链后 `imgAvg 390ms`、`load 500ms`。
+
+落地：
+
+- `tools/resolve_cover_urls.py`：读 `products.json` 里全部图床地址，16/64 并发 HEAD 解析，结果缓存到 `source/_data/xianzhi/cover_final.json`，可断点续跑（`--refresh` 强刷）。本次 10,525 张解析成功 10,503 张、失败 22 张。
+- generator 命中映射时把 `p.cover/p.thumb` 换成直链，原短链存 `p.coverCdn/p.thumbCdn`，源站图仍在 `p.coverOrigin`。
+- 模板 `src` 用直链，失败回退链由 `layout.ejs` 的捕获式 error 监听统一处理：`data-fallback`（302 短链）→ `data-origin`（源站）。`site.js` 里原来那套回退逻辑删掉，避免两处抢 `data-fallback` 属性。
+- 头部加 `preconnect`：`pic1.imgdb.cn`、`files.superbed.cn`，`dns-prefetch` 源站。
+- `loading` 首屏 eager 从 8 张降到 4 张（手机两列首屏就 4 张），首图 `fetchpriority="high"`，全部 `decoding="async"`。
+
+实测（本地 http.server + Playwright 390×844，图床真实地址）：
+
+| 指标 | 改动前 | 改动后 |
+| --- | --- | --- |
+| 列表页 `load` | 1,297 ms | 468–535 ms |
+| 单图平均耗时 `imgAvg` | 953 ms | 322–390 ms |
+| 详情页 `load` | — | 415 ms |
+
+若图床直链将来失效（换域名/换签名），构建时加 `USE_CDN_302=1` 即整体退回短链；`USE_SOURCE_COVER=1` 仍可切回源站图。
+
+**三、联系方式全站统一**
+
+邮箱 `nfwcn@foxmail.com`、QQ `212516132`、微信 `nfwcn1`。改动面：`site.json`（`contact`/`notice`）、`pages.json`（联系我们、下载须知两页正文与 desc）、`articles.json`、模板（header/footer/onlineservice/index/product）。同时把「微信 / QQ：212516132（同号）」拆成两行（两者已不同号）、把「通讯地址：上海市静安区南京西路（示例地址）」改为「线上服务，无线下门店」，并删掉关于页「文中地址、联系方式、备案号均为占位信息」的占位说明。校验：`grep -rn 1224567231` 在模板与数据里零命中（`articles.raw.json` 为源站原始副本，保留不动）。
+
+**四、验收**
+
+- Playwright `color_scheme="dark"` 截首页/列表/详情/文章列表/404/联系我们 + 抽屉展开 + 手机检索条 + 1440 桌面首页/列表/详情，`scrollWidth` 均为 390（无横向溢出）。
+- 浅色回归截图对比，著录表、卡片、底部条配色未变。

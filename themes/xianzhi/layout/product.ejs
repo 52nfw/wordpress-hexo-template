@@ -9,7 +9,7 @@ bodyClass: pageProduct
     <div class="bookCol">
       <div class="bookHead">
         <div class="bookCover">
-          <a href="<%- url_for(page.p.cover) %>" target="_blank" rel="noopener"><img id="coverImg" src="<%- url_for(page.p.cover) %>"<% if (page.p.coverOrigin) { %> data-origin="<%= page.p.coverOrigin %>"<% } %> alt="<%= page.p.name %>PDF下载" fetchpriority="high"></a>
+          <a href="<%- url_for(page.p.cover) %>" target="_blank" rel="noopener"><img id="coverImg" src="<%- url_for(page.p.cover) %>"<% if (page.p.coverCdn) { %> data-fallback="<%= page.p.coverCdn %>"<% } %><% if (page.p.coverOrigin) { %> data-origin="<%= page.p.coverOrigin %>"<% } %> alt="<%= page.p.name %>PDF下载" fetchpriority="high"></a>
         </div>
         <div class="bookIntro">
           <p class="bookKicker"><span><%= page.p.province %></span><span>影印本</span><span><%= page.p.format %></span></p>
@@ -57,7 +57,7 @@ bodyClass: pageProduct
       </section>
 
       <div class="bookTips">
-        <strong>客服微信：<%= page.siteData.wechat %>（QQ 同号）</strong><br>
+        <strong>客服微信：<%= page.siteData.wechat %> · QQ：<%= page.siteData.qq %></strong><br>
         <strong>获取流程：<%= page.siteData.flow.join(' → ') %></strong><br>
         未找到所需县志或资料，可联系客服代查代找；影印本仅供学术检索，请支持正版纸本收藏。
       </div>

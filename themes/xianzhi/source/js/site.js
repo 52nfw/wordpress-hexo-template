@@ -277,17 +277,9 @@
   /* ---------- 图片：骨架 + 图床失败回退源站 ---------- */
   function initImageSkeleton() {
     var imgs = [].slice.call(document.querySelectorAll('img'));
+    // 失败回退链（直链 → 302 短链 → 源站）统一由 layout 里的捕获式 error 监听处理，
+    // 这里只负责骨架屏与渐显，避免两套回退互相抢 data-fallback 属性
     imgs.forEach(function (img) {
-      var origin = img.getAttribute('data-origin');
-      if (origin) {
-        img.addEventListener('error', function onErr() {
-          img.removeEventListener('error', onErr);
-          if (img.getAttribute('data-fallback') === '1') return;
-          img.setAttribute('data-fallback', '1');
-          img.removeAttribute('data-origin');
-          img.src = origin;
-        });
-      }
       if (img.complete && img.naturalWidth > 0) { img.classList.add('isLoaded'); return; }
       img.classList.add('isLoading');
       function done() {

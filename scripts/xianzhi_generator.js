@@ -58,6 +58,9 @@ function readData(hexo) {
   (Array.isArray(rawProducts) ? rawProducts : []).forEach((r) => {
     if (r && r.id && r.source_thumb) srcThumb[String(r.id)] = r.source_thumb;
   });
+  // 图床 302 直链映射（tools/resolve_cover_urls.py 产物），命中则静态页直接引用直链，
+  // 省掉每张封面一次 pic1 → files.superbed.cn 的跳转；coverCdn 保留短链做前端兜底
+  const coverFinal = optional('cover_final.json') || {};
   data.products.forEach((p) => {
     const o = srcThumb[String(p.id)];
     if (o && p.cover && /imgdb\.cn/.test(p.cover)) {
@@ -71,6 +74,23 @@ function readData(hexo) {
       }
     }
   });
+  if (process.env.USE_CDN_302 !== '1') {
+    data.products.forEach((p) => {
+      ['cover', 'thumb'].forEach((k) => {
+        const u = p[k];
+        if (!u || !/imgdb\.cn/.test(u)) return;
+        const f = coverFinal[u];
+        if (!f) return;
+        if (k === 'cover') {
+          if (!p.coverCdn) p.coverCdn = u; // 302 短链，直链失败时前端回退
+          p.cover = f;
+        } else {
+          if (!p.thumbCdn) p.thumbCdn = u;
+          p.thumb = f;
+        }
+      });
+    });
+  }
 
   // 展示用书名：从书名里剔除与著录字段重复的卷数/纂者/版本/册数/出版/丛刊
   data.products.forEach((p) => {
@@ -408,6 +428,7 @@ hexo.extend.generator.register('xianzhi', function (locals) {
         name: p.disp || p.name,
         url: `/product/${p.id}/`,
         thumb: p.thumb || p.cover,
+        cdnThumb: p.coverCdn || '',
         originThumb: p.coverOrigin || '',
         priceText: p.price,
         summary: p.summary

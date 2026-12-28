@@ -30,7 +30,7 @@
         <div class="heroStack" aria-hidden="true">
           <% page.featured.slice(0, 3).forEach(function(item){ %>
           <figure>
-            <img src="<%- item.thumb %>" alt="<%= item.name %>" data-origin="<%- item.originThumb || '' %>" loading="<%= item === page.featured[0] ? 'eager' : 'lazy' %>">
+            <img src="<%- item.thumb %>" alt="<%= item.name %>" <% if (item.cdnThumb) { %> data-fallback="<%- item.cdnThumb %>"<% } %> data-origin="<%- item.originThumb || '' %>" loading="<%= item === page.featured[0] ? 'eager' : 'lazy' %>" decoding="async"<% if (item === page.featured[0]) { %> fetchpriority="high"<% } %>>
           </figure>
           <% }); %>
         </div>
@@ -64,7 +64,7 @@
         <% page.featured.slice(0, 8).forEach(function(item){ %>
         <li>
           <a class="img" href="<%- item.url %>">
-            <img src="<%- item.thumb %>" alt="<%= item.name %>" data-origin="<%- item.originThumb || '' %>" loading="lazy">
+            <img src="<%- item.thumb %>" alt="<%= item.name %>" <% if (item.cdnThumb) { %> data-fallback="<%- item.cdnThumb %>"<% } %> data-origin="<%- item.originThumb || '' %>" loading="lazy" decoding="async">
           </a>
           <span class="name"><a href="<%- item.url %>"><%= item.name %></a></span>
           <span class="price"><i class="cur">¥</i><%= item.priceText %></span>
@@ -99,7 +99,7 @@
           <div class="aboutCard">
             <div class="abTop">
               <% if (page.featured[0]) { %>
-              <a class="abPic" href="<%- url_for('/about/') %>"><img src="<%- page.featured[0].thumb %>" alt="馆藏影印本" data-origin="<%- page.featured[0].originThumb || '' %>" loading="lazy"></a>
+              <a class="abPic" href="<%- url_for('/about/') %>"><img src="<%- page.featured[0].thumb %>" alt="馆藏影印本" <% if (page.featured[0].cdnThumb) { %> data-fallback="<%- page.featured[0].cdnThumb %>"<% } %> data-origin="<%- page.featured[0].originThumb || '' %>" loading="lazy" decoding="async"></a>
               <% } %>
               <div>
                 <h3><%= page.siteData.name %></h3>
@@ -108,7 +108,8 @@
             </div>
             <a class="abLink" href="<%- url_for('/about/') %>">查看馆藏说明 →</a>
             <dl class="contactMini">
-              <div><dt>微信 / QQ</dt><dd><%= page.siteData.qq %></dd></div>
+              <div><dt>微信</dt><dd><%= page.siteData.wechat %></dd></div>
+              <div><dt>QQ</dt><dd><%= page.siteData.qq %></dd></div>
               <div><dt>邮箱</dt><dd><%= page.siteData.email %></dd></div>
               <div><dt>服务时间</dt><dd><%= page.siteData.work_time %></dd></div>
               <div><dt>获取方式</dt><dd><a href="<%- url_for('/notice/') %>">见下载须知</a></dd></div>
