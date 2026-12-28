@@ -48,7 +48,8 @@ function readData(hexo) {
     articles: read('articles.json'),
     articleCategories: read('article_categories.json'),
     pages: read('pages.json'),
-    productContent: optional('product_content.json')
+    productContent: optional('product_content.json'),
+    productMeta: optional('product_meta.json')
   };
 
   // 封面图床地址 → 源站封面（图床 524/失效时前端 onerror 回退用）
@@ -523,7 +524,7 @@ hexo.extend.generator.register('xianzhi', function (locals) {
           { name: cat.name, url: `/product_category/${p.category_id}/` },
           { name: `${p.name}PDF下载` }
         ],
-        p,
+        p: Object.assign({}, p, { meta: data.productMeta[String(p.id)] || p.meta }),
         content: data.productContent[String(p.id)] || null,
         prevProduct: idx > 0 ? siblings[idx - 1] : null,
         nextProduct: idx >= 0 && idx < siblings.length - 1 ? siblings[idx + 1] : null
