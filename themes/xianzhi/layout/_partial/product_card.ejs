@@ -4,7 +4,7 @@
     <a href="<%- url_for('/product/' + p.id + '/') %>" title="<%= p.title %>"><img src="<%- url_for(p.thumb || p.cover) %>"<% if (p.coverOrigin) { %> data-origin="<%= p.coverOrigin %>"<% } %> alt="<%= p.name %>PDF下载" loading="<%= i < 8 ? 'eager' : 'lazy' %>"></a>
   </dt>
   <dd>
-    <p class="name"><a href="<%- url_for('/product/' + p.id + '/') %>"><%= p.name %></a></p>
+    <p class="name"><a href="<%- url_for('/product/' + p.id + '/') %>"><%= p.disp || p.name %></a></p>
     <p class="brief"><%= p.summary %></p>
     <p class="price"><span class="price"><em class="cur">¥</em><%= p.price %></span>PDF 电子版</p>
     <p><a href="<%- url_for('/product/' + p.id + '/') %>" class="btn">查看详情</a></p>

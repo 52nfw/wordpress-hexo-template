@@ -13,7 +13,7 @@ bodyClass: pageProduct
         </div>
         <div class="bookIntro">
           <p class="bookKicker"><span><%= page.p.province %></span><span>影印本</span><span><%= page.p.format %></span></p>
-          <h1 class="bookTitle"><%= page.p.name %><em> · PDF</em></h1>
+          <h1 class="bookTitle"><%= page.p.disp || page.p.name %><em> · PDF</em></h1>
           <div class="bookFacts">
             <span><i>收藏</i><a href="<%- url_for('/product_category/' + page.p.category_id + '/') %>"><%= page.p.province %>分册</a></span>
             <span><i>格式</i><%= page.p.format %></span>
@@ -26,10 +26,14 @@ bodyClass: pageProduct
       <section class="bookSection">
         <h2>著录</h2>
         <dl class="bookMeta">
-          <% Object.keys(mk).forEach(function(k){ if (mk[k]) { %>
+          <% var dispName = (page.p.disp || page.p.name || '').replace(/\s+/g, '');
+             Object.keys(mk).forEach(function(k){
+               if (!mk[k]) return;
+               // 书名若与页首标题重复，就不再单列一行
+               if (k === '书名' && dispName.indexOf(String(mk[k]).replace(/\s+/g, '')) === 0) return; %>
           <dt><%= k %></dt>
           <dd><%= mk[k] %></dd>
-          <% } }); %>
+          <% }); %>
         </dl>
       </section>
       <% } %>

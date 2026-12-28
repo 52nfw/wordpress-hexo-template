@@ -72,6 +72,20 @@ function readData(hexo) {
     }
   });
 
+  // 展示用书名：从书名里剔除与著录字段重复的卷数/纂者/版本/册数/出版/丛刊
+  data.products.forEach((p) => {
+    const m = (data.productMeta && data.productMeta[String(p.id)]) || null;
+    if (!m) return;
+    let d = p.name || '';
+    ['卷数', '作者', '版本', '册数', '出版', '丛刊'].forEach((k) => {
+      const v = m[k];
+      if (v && v.length >= 2) d = d.split(v).join(' ');
+    });
+    d = d.replace(/\s+/g, ' ').replace(/[（(]\s*[)）]/g, '').trim();
+    d = d.replace(/\s+([（(])/g, '$1').replace(/^[，,、\s]+|[，,、\s]+$/g, '');
+    if (d.length >= 2) p.disp = d;
+  });
+
   return data;
 }
 
@@ -387,7 +401,7 @@ hexo.extend.generator.register('xianzhi', function (locals) {
       h1: `${siteData.name} - ${siteData.slogan}`,
       featured: pickFeatured(products, HOME_FEATURED).map((p) => ({
         id: p.id,
-        name: p.name,
+        name: p.disp || p.name,
         url: `/product/${p.id}/`,
         thumb: p.thumb || p.cover,
         originThumb: p.coverOrigin || '',
@@ -534,7 +548,7 @@ hexo.extend.generator.register('xianzhi', function (locals) {
                 { name: '首页', url: '/' },
                 { name: '县志下载', url: '/product_category/' },
                 { name: cat.name, url: `/product_category/${p.category_id}/` },
-                { name: `${p.name}PDF下载` }
+                { name: `${p.disp || p.name}PDF下载` }
               ],
               url
             ),
@@ -546,7 +560,7 @@ hexo.extend.generator.register('xianzhi', function (locals) {
           { name: '首页', url: '/' },
           { name: '县志下载', url: '/product_category/' },
           { name: cat.name, url: `/product_category/${p.category_id}/` },
-          { name: `${p.name}PDF下载` }
+          { name: `${p.disp || p.name}PDF下载` }
         ],
         p: Object.assign({}, p, { meta: data.productMeta[String(p.id)] || p.meta }),
         content: data.productContent[String(p.id)] || null,
