@@ -35,7 +35,7 @@ layout: layout
         <li class="<%= ((i + 1) % 4 === 0) ? 'clearBorder' : '' %>">
           <p class="img"><a href="<%- url_for('/product/' + p.id + '/') %>"><img src="<%- url_for(p.thumb || p.cover) %>"<% if (p.coverOrigin) { %> data-origin="<%= p.coverOrigin %>"<% } %> alt="<%= p.name %>PDF下载" width="135" height="135" loading="lazy"></a></p>
           <p class="name"><a href="<%- url_for('/product/' + p.id + '/') %>" title="<%= p.title %>"><%= p.name %> PDF下载</a></p>
-          <p class="price"><span class="price">￥<%= p.price %> 元</span></p>
+          <p class="price"><span class="price"><em class="cur">¥</em><%= p.price %></span></p>
         </li>
         <% }); %>
       </ul>
@@ -77,7 +77,7 @@ layout: layout
           <dt>微信/QQ</dt><dd><%= page.siteData.qq %></dd>
           <dt>邮箱</dt><dd><%= page.siteData.email %></dd>
           <dt>工作时间</dt><dd><%= page.siteData.work_time %></dd>
-          <dt>地址</dt><dd><%= page.siteData.address %></dd>
+          <% if (page.siteData.address) { %><dt>地址</dt><dd><%= page.siteData.address %></dd><% } %>
         </dl>
         <div class="clear"></div>
       </div>

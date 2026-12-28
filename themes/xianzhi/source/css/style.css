@@ -317,15 +317,25 @@ a:hover { text-decoration: underline; color: #c70d0e; }
 .about .pic { float: left; width: 120px; height: 154px; background: #e7e7e7; }
 .about dl { float: right; width: 465px; }
 .about dl dt { display: block; font-size: 16px; font-weight: bold; color: #313131; padding: 5px 0; }
-.about dl dd { line-height: 200%; color: #999; word-wrap: break-word; }
+.about dl dd { line-height: 200%; color: #71787a; word-wrap: break-word; }
 .about .aboutBtn {
-  display: inline-block;
-  margin: 10px 0 0 135px;
-  line-height: 24px;
-  color: #cc0000;
-  font-weight: bold;
-  text-decoration: underline;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 12px 0 0;
+  padding: 0 16px;
+  height: 32px;
+  line-height: 30px;
+  border: 1px solid var(--brand);
+  border-radius: 999px;
+  color: var(--brand);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background .16s, color .16s;
 }
+.about .aboutBtn::after { content: "›"; font-size: 15px; line-height: 1; }
+.about .aboutBtn:hover { background: var(--brand); color: #fff; }
 
 /* ---------- 首页：新闻列表 ---------- */
 .recommendArticle li {
@@ -349,6 +359,19 @@ a:hover { text-decoration: underline; color: #c70d0e; }
 .recommendArticle li b { float: right; color: #999; font-weight: normal; margin-left: 10px; }
 .recommendArticle li.last { border-bottom: 0; }
 .recommendArticle li a { color: #333; }
+
+/* ---------- 分页 ---------- */
+.pager .pInfo { display: block; margin-bottom: 8px; font-size: 12.5px; color: var(--mute); }
+.pager .pNav { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.pager .pNav .isOff {
+  display: inline-block;
+  min-width: 30px;
+  padding: 3px 10px;
+  border: 1px dashed #e2e5e2;
+  border-radius: var(--radius-s);
+  color: #b8beba;
+  text-align: center;
+}
 
 /* ---------- 联系信息卡 ---------- */
 .contactCard { border: 1px solid #cbd1d3; background: #efefef; padding: 15px; }
@@ -1233,7 +1256,7 @@ img.isLoaded { animation: none; }
   .about dl { float: none; flex: 1 1 200px; width: auto; }
   .about dl dt { padding-top: 0; font-size: 15px; }
   .about dl dd { font-size: 13px; line-height: 1.7; }
-  .about .aboutBtn { flex: 0 0 100%; margin: 10px 0 0; }
+  .about .aboutBtn { flex: 0 0 auto; align-self: flex-start; margin: 12px 0 0; height: 34px; padding: 0 18px; font-size: 13px; }
 
   /* ---------- 新闻列表 / 联系卡 ---------- */
   .recommendArticle li { line-height: 34px; font-size: 13px; padding-left: 12px; }
@@ -1348,7 +1371,16 @@ img.isLoaded { animation: none; }
     line-height: 1.6;
   }
   #articleList .numDate { width: 50px; padding-top: 0; }
-  #articleList .numDate em { padding: 2px 4px; font-size: 12px; border-radius: 3px; }
+  #articleList .numDate em {
+    padding: 1px 6px;
+    font-size: 11px;
+    line-height: 16px;
+    color: #7d8480;
+    background: #f1f2f0;
+    border-radius: 999px;
+    font-style: normal;
+    font-variant-numeric: tabular-nums;
+  }
   #articleList .numDate p { margin-top: 4px; font-size: 12px; }
 
   /* ---------- 文章详情 ---------- */
@@ -1412,11 +1444,334 @@ img.isLoaded { animation: none; }
   #product .productContent .tips { padding: 12px; font-size: 13px; }
   .lift { gap: 6px; margin-top: 16px; }
   .lift span { padding: 3px 9px; font-size: 12.5px; }
-  .pager a { min-width: 28px; padding: 2px 8px; }
+  .pager { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 0 6px; font-size: 12.5px; line-height: 18px; }
+  .pager .pInfo { margin: 0; font-size: 12px; }
+  .pager .pNav { gap: 8px; }
+  .pager a, .pager .pNav .isOff { min-width: 64px; height: 34px; line-height: 32px; padding: 0 14px; font-size: 13px; border-radius: 8px; }
+  .pager a.isNext { background: var(--brand); border-color: var(--brand); color: #fff; }
   #article h1, #page h1 { font-size: 19px; }
 
   /* ---------- 页脚 ---------- */
   #onlineService { display: none; }
   #footer { padding: 16px 0; font-size: 12px; line-height: 22px; }
   #footer .footNav i { margin: 0 6px; }
+}
+
+/* ==========================================================================
+   移动端深度优化（第四遍，2026-12-28）
+   目标：首屏可见正文、导航不占半屏、价格口径统一、详情页有常驻操作入口
+   ========================================================================== */
+/* 底部操作条：桌面端不出现 */
+.mobileCta { display: none; }
+.cur { font-style: normal; }
+.price .cur { font-size: .82em; margin-right: 1px; opacity: .9; }
+
+@media (max-width: 640px) {
+  /* ---------- 顶部：桌面工具条在手机上无意义，直接收起 ---------- */
+  #top { display: none; }
+
+  /* ---------- 页头：品牌 + 搜索并排一行 ---------- */
+  #header { padding: 9px 0 8px; }
+  #header .wrap { display: flex; align-items: center; gap: 10px; }
+  #header .logo { float: none; flex: 0 0 auto; padding: 0; }
+  #header .logo img { display: block; height: 28px; width: auto; max-width: 42vw; object-fit: contain; object-position: left center; }
+  #header .search { float: none; flex: 1 1 auto; width: auto; min-width: 0; margin: 0; }
+  .searchBox { height: 36px; border-radius: 8px; }
+  .searchBox .keyword { height: 34px; line-height: 34px; font-size: 13px; }
+  .searchBox .btnSearch { width: 38px; height: 34px; }
+  .searchBox .keyword::placeholder { font-size: 12.5px; }
+
+  /* ---------- 主导航：单行横滑胶囊，子栏目浮层挂在 #mainNav 上 ---------- */
+  #mainNav {
+    position: relative;
+    height: auto;
+    margin: 0 0 10px;
+    background: none;
+    box-shadow: none;
+    border: 0;
+  }
+  #mainNav .nav {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding: 1px 10px 3px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    background: none;
+    border: 0;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 94%, rgba(0, 0, 0, .15) 100%);
+    mask-image: linear-gradient(90deg, #000 0, #000 94%, rgba(0, 0, 0, .15) 100%);
+  }
+  #mainNav .nav::-webkit-scrollbar { display: none; }
+  #mainNav li {
+    float: none;
+    position: static;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    background: #fff;
+    border: 1px solid #e3e5e2;
+    border-radius: 999px;
+    scroll-snap-align: start;
+  }
+  #mainNav li > a {
+    flex: 0 0 auto;
+    height: 32px;
+    line-height: 32px;
+    padding: 0 13px;
+    font-size: 13px;
+    text-align: center;
+    white-space: nowrap;
+    color: #3a3f3c;
+    border: 0;
+    border-radius: 999px;
+  }
+  #mainNav li.cur { background: var(--brand); border-color: var(--brand); }
+  #mainNav li.cur > a { color: #fff; font-weight: 500; }
+  #mainNav li.hasSub > a { padding-right: 2px; }
+  #mainNav .subToggle {
+    flex: 0 0 30px;
+    width: 30px;
+    height: 32px;
+    font-size: 9px;
+    color: #8a8f8c;
+    border: 0;
+    border-radius: 0 999px 999px 0;
+  }
+  #mainNav li.cur .subToggle { color: rgba(255, 255, 255, .8); }
+  #mainNav li ul {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 10px;
+    right: 10px;
+    display: none;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px;
+    background: #fff;
+    border: 1px solid #e6e8e5;
+    border-radius: 12px;
+    box-shadow: 0 14px 30px rgba(20, 30, 25, .14);
+    z-index: 40;
+  }
+  #mainNav li.open > ul { display: flex; }
+  /* 子菜单被 JS 挂到 #mainNav 后成为浮层，避免挤动正文 */
+  #mainNav > ul {
+    position: absolute;
+    top: calc(100% - 2px);
+    left: 10px;
+    right: 10px;
+    z-index: 50;
+    display: none;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px;
+    background: #fff;
+    border: 1px solid #e6e8e5;
+    border-radius: 12px;
+    box-shadow: 0 16px 32px rgba(20, 30, 25, .16);
+  }
+  #mainNav > ul.isOpen { display: flex; }
+  #mainNav li ul li {
+    display: block;
+    border: 1px solid #ececec;
+    border-radius: 999px;
+    background: #fafaf8;
+  }
+  #mainNav li ul li a {
+    display: block;
+    height: 28px;
+    line-height: 28px;
+    padding: 0 12px;
+    font-size: 12.5px;
+    text-align: center;
+    color: #4a504c;
+    border: 0;
+    border-radius: 999px;
+  }
+
+  /* ---------- 公告：默认单行，可展开 ---------- */
+  .noticeBar {
+    padding: 7px 52px 7px 10px;
+    margin-bottom: 10px;
+    line-height: 19px;
+    border-radius: 8px;
+    position: relative;
+  }
+  .noticeBar .marquee { height: auto; overflow: hidden; white-space: normal; }
+  .noticeBar .marquee span {
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    padding: 0;
+    font-size: 12.5px;
+    line-height: 19px;
+    white-space: normal;
+    animation: none;
+  }
+  .noticeBar .marquee span::after { content: none; }
+  .noticeBar.open .marquee span { display: block; -webkit-line-clamp: unset; }
+  .noticeBar .ntToggle {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 4px 10px;
+    font-size: 11.5px;
+    line-height: 16px;
+    color: #8a6a1a;
+    background: rgba(197, 154, 56, .14);
+    border-radius: 999px;
+  }
+
+  /* ---------- 面包屑：单行不折行 ---------- */
+  .urHere { height: 26px; line-height: 26px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .urHere::-webkit-scrollbar { display: none; }
+
+  /* ---------- 列表工具条：单行横滑，筛选后才显示计数行 ---------- */
+  .listBar {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+    padding: 8px;
+    margin-top: 8px;
+    border-radius: 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .listBar::-webkit-scrollbar { display: none; }
+  .lbGroup { display: flex; flex: 0 0 auto; align-items: center; gap: 6px; }
+  .lbLabel { display: none; }
+  .lbChip { flex: 0 0 auto; padding: 4px 11px; font-size: 12px; line-height: 20px; border-radius: 999px; white-space: nowrap; }
+  .lbCount { display: none; flex: 0 0 auto; margin-left: auto; padding-left: 6px; font-size: 11.5px; white-space: nowrap; }
+  .listBar.isFiltered { flex-wrap: wrap; }
+  .listBar.isFiltered .lbCount { display: block; width: 100%; margin: 2px 0 0; text-align: right; }
+
+  /* ---------- 列表卡片：更紧凑的两行式 ---------- */
+  .productList { padding-top: 10px; }
+  .productList dl { gap: 9px; min-height: 0; margin-bottom: 9px; padding: 9px; border-radius: 8px; }
+  .productList dt, .productList dt a { width: 82px; }
+  .productList dt a { height: 110px; }
+  .productList dt img { width: 80px; height: 108px; object-fit: contain; background: #f7f7f7; }
+  .productList .name { max-height: 42px; font-size: 13.5px; line-height: 21px; }
+  .productList .brief {
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    max-height: 18px;
+    margin-top: 3px;
+    overflow: hidden;
+    font-size: 11.5px;
+    line-height: 18px;
+    color: #8d938f;
+  }
+  .productList .price { padding: 5px 0 7px; font-size: 12px; }
+  .productList .price .price { font-size: 14px; }
+  .productList dd {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "name name" "brief brief" "price btn";
+    align-items: center;
+    column-gap: 8px;
+  }
+  .productList .name { grid-area: name; }
+  .productList .brief { grid-area: brief; }
+  .productList .price { grid-area: price; padding: 5px 0 0; }
+  .productList dd > p:last-child { grid-area: btn; text-align: right; padding-top: 5px; }
+  .productList .price .price { font-size: 14.5px; color: var(--accent); font-weight: 600; }
+  .productList dd .btn { height: 30px; line-height: 28px; padding: 0 14px; font-size: 12px; border-radius: 6px; }
+
+  /* ---------- 详情：封面收敛，标题价格进首屏 ---------- */
+  body.pageProduct { padding-bottom: 74px; }
+  #product { padding: 6px 0 0; }
+  /* 封面与著录并排，标题价格直接进首屏 */
+  #product .productImg {
+    float: left;
+    width: 118px;
+    padding: 0;
+    margin: 2px 14px 10px 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    text-align: left;
+  }
+  #product .productImg a {
+    display: inline-block;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  #product .productImg img {
+    width: auto;
+    max-width: 118px;
+    max-height: 166px;
+    border-radius: 6px;
+    border: 1px solid #e6e8e5;
+    box-shadow: 0 8px 18px rgba(25, 35, 30, .12);
+  }
+  #product .productInfo { float: none; overflow: hidden; min-width: 0; padding: 0; }
+  /* 页内咨询按钮让位给底部常驻条，避免同屏两个入口 */
+  .btnAsk { display: none; }
+  #product .productInfo h1 { font-size: 15.5px; line-height: 1.5; margin-bottom: 4px; }
+  #product .productInfo ul { margin-bottom: 10px; padding-top: 4px; font-size: 12.5px; }
+  #product .productInfo ul li { line-height: 23px; }
+  #product .productInfo .productPrice .price { font-size: 20px; }
+  .btnAsk { margin-top: 2px; }
+  .btnAsk dt { flex: 0 0 64px; height: 36px; line-height: 36px; font-size: 11.5px; }
+  .btnAsk dd a { height: 36px; line-height: 36px; font-size: 12.5px; }
+
+  /* ---------- 详情页底部常驻操作条 ---------- */
+  .mobileCta {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    background: rgba(255, 255, 255, .97);
+    border-top: 1px solid rgba(24, 30, 26, .08);
+    box-shadow: 0 -8px 24px rgba(24, 30, 26, .08);
+    transform: translateY(110%);
+    transition: transform .24s ease;
+  }
+  .mobileCta.isOn { transform: translateY(0); }
+  .mobileCta .mcPrice { flex: 0 0 auto; display: flex; flex-direction: column; line-height: 1.15; padding-right: 2px; }
+  .mobileCta .mcPrice em { font-style: normal; font-weight: 700; font-size: 17px; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .mobileCta .mcPrice span { font-size: 11px; color: var(--mute); }
+  .mobileCta a {
+    flex: 1 1 0;
+    height: 38px;
+    line-height: 38px;
+    text-align: center;
+    font-size: 13px;
+    border-radius: 8px;
+  }
+  .mobileCta .mcWechat { background: #1a7fd4; color: #fff; }
+  .mobileCta .mcMail { background: #fff; color: #a8792a; border: 1px solid #d9b878; }
+  .mobileCta .ico { width: 14px; height: 14px; }
+
+  /* ---------- 首页幻灯片：文字与留白重新配比 ---------- */
+  .slideShow .slides, .slideShow .slides li a { height: 168px; }
+  .slideShow .slideTx { padding: 0 16px; justify-content: center; }
+  .slideShow .sTitle { font-size: 21px; letter-spacing: .5px; }
+  .slideShow .sDesc { margin-top: 8px; font-size: 12px; -webkit-line-clamp: 2; }
+  .slideShow .dots { bottom: 9px; }
+  .slideShow .dots a { position: relative; }
+  /* 指示点本身很细，用伪元素把可点区域撑到 28px 高 */
+  .slideShow .dots a::after { content: ""; position: absolute; inset: -12px 0; }
+
+  /* ---------- 首页书目卡：价格口径统一后的间距 ---------- */
+  .recommendProduct .name { height: 40px; font-size: 12.5px; line-height: 20px; }
+  .recommendProduct .price { margin-top: 5px; font-size: 12px; }
+  .recommendProduct .price .price { font-size: 14.5px; color: var(--accent); font-weight: 600; }
 }

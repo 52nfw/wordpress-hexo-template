@@ -494,6 +494,7 @@ hexo.extend.generator.register('xianzhi', function (locals) {
       path: `product/${p.id}/index.html`,
       layout: 'product',
       data: Object.assign({}, base, {
+        bodyClass: 'pageProduct',
         navKey: p.category_id === 6 ? 'cat-6' : p.category_id === 8 ? 'cat-8' : 'product',
         meta_title: `${clip(p.name, 26)}PDF下载_${cat.name}地方志_${siteData.name}`,
         meta_keywords: productKeywords(p, cat.name),

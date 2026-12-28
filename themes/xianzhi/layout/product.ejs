@@ -1,5 +1,6 @@
 ---
 layout: layout
+bodyClass: pageProduct
 ---
 <div class="wrap mb">
   <%- partial('_partial/sidebar_product') %>
@@ -12,7 +13,7 @@ layout: layout
       <div class="productInfo">
         <h1><%= page.p.name %>PDF下载</h1>
         <ul>
-          <li class="productPrice">价格：<em class="price">￥<%= page.p.price %> 元</em></li>
+          <li class="productPrice">价格：<em class="price"><i class="cur">¥</i><%= page.p.price %></em></li>
           <li>格式：<%= page.p.format %></li>
           <li>分类：<a href="<%- url_for('/product_category/' + page.p.category_id + '/') %>"><%= page.p.province %></a></li>
         </ul>
@@ -25,6 +26,11 @@ layout: layout
         </dl>
       </div>
       <div class="clear"></div>
+      <div class="mobileCta" id="mobileCta">
+        <div class="mcPrice"><em>¥<%= page.p.price %></em><span><%= page.p.format %></span></div>
+        <a class="mcWechat" href="<%- url_for('/contact/') %>"><i class="ico icoWechat" aria-hidden="true"></i>微信咨询</a>
+        <a class="mcMail" href="mailto:<%= page.siteData.email %>?subject=<%= encodeURIComponent(page.p.name + 'PDF下载') %>"><i class="ico icoMail" aria-hidden="true"></i>邮件</a>
+      </div>
 
       <div class="productContent">
         <h3>县志介绍</h3>

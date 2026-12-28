@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="<%- url_for('/css/style.css') %>?v=<%= config.asset_v %>">
 <% if (page.jsonld) { %><script type="application/ld+json"><%- JSON.stringify(page.jsonld) %></script><% } %>
 </head>
-<body>
+<body class="<%= page.bodyClass || '' %>">
 <div id="wrapper">
   <% if (page.h1) { %><h1 class="srOnly"><%= page.h1 %></h1><% } %>
   <%- partial('_partial/topbar') %>

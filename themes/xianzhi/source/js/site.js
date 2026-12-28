@@ -50,15 +50,49 @@
       function toggle(e) {
         e.preventDefault();
         e.stopPropagation();
+        // 小屏导航是横向滚动容器，子菜单若留在 li 内会被裁掉，这里挂到 #mainNav 上
+        var ul = li.querySelector('ul');
+        var nav = document.getElementById('mainNav');
+        if (ul && nav && window.matchMedia('(max-width: 640px)').matches && ul.parentNode !== nav) {
+          nav.appendChild(ul);
+        }
         var willOpen = !li.classList.contains('open');
         [].forEach.call(document.querySelectorAll('#mainNav li.open'), function (o) { o.classList.remove('open'); });
+        [].forEach.call(document.querySelectorAll('#mainNav > ul'), function (o) { o.classList.remove('isOpen'); });
         li.classList.toggle('open', willOpen);
+        if (ul && ul.parentNode === nav) {
+          ul.classList.toggle('isOpen', willOpen);
+          if (willOpen) li.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+        }
       }
       t.addEventListener('click', toggle);
       t.addEventListener('keydown', function (e) {
         if (e.key === 'Enter' || e.key === ' ') toggle(e);
       });
     });
+
+    // 小屏：把当前栏目滚进可视区，避免深色胶囊卡在屏幕边缘
+    if (window.matchMedia('(max-width: 640px)').matches) {
+      var cur = document.querySelector('#mainNav .nav li.cur');
+      if (cur) {
+        var nb = cur.getBoundingClientRect();
+        if (nb.left < 0 || nb.right > window.innerWidth) {
+          cur.scrollIntoView({ block: 'nearest', inline: 'center' });
+        }
+      }
+    }
+
+    // 点浮层外部或按 Esc 收起子菜单
+    function closeAll() {
+      [].forEach.call(document.querySelectorAll('#mainNav li.open'), function (o) { o.classList.remove('open'); });
+      [].forEach.call(document.querySelectorAll('#mainNav > ul.isOpen'), function (o) { o.classList.remove('isOpen'); });
+    }
+    var nav = document.getElementById('mainNav');
+    document.addEventListener('click', function (e) {
+      if (nav && nav.contains(e.target)) return;
+      closeAll();
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
   }
 
   /* ---------- 收藏本站 ---------- */
@@ -204,6 +238,7 @@
       });
       if (empty) empty.classList.toggle('none', shown > 0);
       if (countEl) countEl.textContent = '本页 ' + shown + ' / ' + items.length + ' 部';
+      bar.classList.toggle('isFiltered', state.sort !== 'default' || state.band !== 'all');
     }
 
     function sortBy(kind) {
@@ -239,6 +274,42 @@
     apply();
   }
 
+  /* ---------- 小屏搜索占位文案收敛 ---------- */
+  function initMobileSearchHint() {
+    if (!window.matchMedia('(max-width: 640px)').matches) return;
+    [].forEach.call(document.querySelectorAll('.searchBox .keyword'), function (input) {
+      if (input.placeholder && input.placeholder.length > 8) input.placeholder = '搜索县志地名';
+    });
+  }
+
+  /* ---------- 小屏公告折叠 ---------- */
+  function initNotice() {
+    var bar = document.querySelector('.noticeBar');
+    var btn = document.getElementById('ntToggle');
+    if (!bar || !btn) return;
+    if (!window.matchMedia('(max-width: 640px)').matches) return;
+    btn.addEventListener('click', function () {
+      var open = bar.classList.toggle('open');
+      btn.textContent = open ? '收起' : '展开';
+    });
+  }
+
+  /* ---------- 详情页移动端底部操作条：滚过首屏后出现 ---------- */
+  function initMobileCta() {
+    var cta = document.getElementById('mobileCta');
+    if (!cta) return;
+    var ask = document.querySelector('.btnAsk');
+    var askVisible = ask && ask.offsetParent !== null;
+    var on = false;
+    function check() {
+      // 页内咨询按钮滚出视口后再浮出底部条，避免同屏两个一样的入口
+      var should = askVisible ? ask.getBoundingClientRect().bottom < 8 : true;
+      if (should !== on) { on = should; cta.classList.toggle('isOn', should); }
+    }
+    window.addEventListener('scroll', check, { passive: true });
+    check();
+  }
+
   /* ---------- 图片骨架：加载中给浅灰流光，加载完淡入 ---------- */
   function initImageSkeleton() {
     var imgs = [].slice.call(document.querySelectorAll('img'));
@@ -263,6 +334,9 @@
     initService();
     initSearch();
     initListBar();
+    initMobileSearchHint();
+    initNotice();
+    initMobileCta();
     initImageSkeleton();
   }
 
