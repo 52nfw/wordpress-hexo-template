@@ -38,6 +38,8 @@ bodyClass: pageProduct
       </section>
       <% } %>
 
+      <% var hasIntro = (page.content && page.content.html) || (page.p.intro && page.p.intro.length); %>
+      <% if (hasIntro) { %>
       <section class="bookSection">
         <h2>内容介绍</h2>
         <div class="bookText">
@@ -50,6 +52,7 @@ bodyClass: pageProduct
           <% } %>
         </div>
       </section>
+      <% } %>
 
       <% if (page.related && page.related.length) { %>
       <section class="bookSection bookRelated">
