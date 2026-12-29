@@ -875,6 +875,10 @@ body.drawerOpen { overflow: hidden; }
 .bookText .rawIntro p,
 .bookText .intro p { margin: 0 0 1em; }
 .bookText img { margin: 22px auto; border: 1px solid var(--rule); }
+.bookText .shot { margin: 0 0 22px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.bookText .shot img { margin: 0; max-width: 100%; height: auto; border-radius: 4px; }
+.bookText .shot:last-child { margin-bottom: 0; }
+
 .bookText .intro { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--rule); font-size: 14.5px; color: var(--ink-3); }
 
 /* 提示 */

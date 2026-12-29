@@ -11,10 +11,13 @@ for line in open(B + 'content.raw.jsonl', encoding='utf-8'):
     d = json.loads(line)
     raw[str(d['id'])] = d.get('html') or ''
 old = json.load(open(B + 'product_content.json', encoding='utf-8'))
+NAMES = {str(p['id']): p.get('name', '') for p in json.load(open(B + 'products.json', encoding='utf-8'))}
 out = {}
 nch = 0
 for pid, html in raw.items():
     h = html
+    # 抽出书影图，稍后以 figure 形式前置（不丢图）
+    shots = re.findall(r'<img[^>]*?src="([^"]+)"', h)
     h = re.sub(r'<img[^>]*>', '', h)
     h = re.sub(r'图书名称[：:][^<]*', '', h)
     h = re.sub(r'内容简介[：:]', '', h)
@@ -35,9 +38,15 @@ for pid, html in raw.items():
     h = re.sub(r'\s{2,}', ' ', h).strip()
     txt = re.sub(r'<[^>]+>', '', h).strip()
     if len(txt) < 10:
-        h = html  # 清洗过头就退回原文
+        h = re.sub(r'<img[^>]*>', '', html)  # 清洗过头就退回原文（图仍由 figure 统一前置）
     else:
         nch += 1
-    out[pid] = {'html': h, 'imgs': old.get(pid, {}).get('imgs', []), 'len': len(txt)}
+    if shots:
+        nm = NAMES.get(pid, '')
+        figs = ''.join(
+            '<figure class="shot"><img src="%s" alt="《%s》内页书影 %d" loading="lazy" referrerpolicy="no-referrer"></figure>'
+            % (u, nm, i + 1) for i, u in enumerate(shots))
+        h = figs + h
+    out[pid] = {'html': h, 'imgs': shots, 'len': len(txt)}
 json.dump(out, open(B + 'product_content.json', 'w', encoding='utf-8'), ensure_ascii=False)
 print('重建 %d 条，清洗生效 %d 条' % (len(out), nch))
