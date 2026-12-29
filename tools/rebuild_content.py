@@ -11,6 +11,7 @@ for line in open(B + 'content.raw.jsonl', encoding='utf-8'):
     d = json.loads(line)
     raw[str(d['id'])] = d.get('html') or ''
 old = json.load(open(B + 'product_content.json', encoding='utf-8'))
+CDN = json.load(open(B + 'content_img_urls.json', encoding='utf-8'))
 NAMES = {str(p['id']): p.get('name', '') for p in json.load(open(B + 'products.json', encoding='utf-8'))}
 out = {}
 nch = 0
@@ -44,9 +45,9 @@ for pid, html in raw.items():
     if shots:
         nm = NAMES.get(pid, '')
         figs = ''.join(
-            '<figure class="shot"><img src="%s" alt="《%s》内页书影 %d" loading="lazy" referrerpolicy="no-referrer"></figure>'
-            % (u, nm, i + 1) for i, u in enumerate(shots))
-        h = figs + h
+            '<figure class="shot"><img src="%s" alt="《%s》书影与内页 %d" loading="lazy"></figure>'
+            % (CDN.get(u, u), nm, i + 1) for i, u in enumerate(shots))
+        h = h + figs   # 介绍在前，图片在后
     out[pid] = {'html': h, 'imgs': shots, 'len': len(txt)}
 json.dump(out, open(B + 'product_content.json', 'w', encoding='utf-8'), ensure_ascii=False)
 print('重建 %d 条，清洗生效 %d 条' % (len(out), nch))
