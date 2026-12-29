@@ -194,7 +194,28 @@ def clean_field(v):
     return v.strip().rstrip('，,;；')
 
 
-def bibliographic_note(meta, province='', cat_total=0):
+GENRE = {
+    'zhi': [
+        '旧志之体，纪一地之建置沿革、山川形胜、赋役户口、职官选举、人物艺文，多按门类排纂，此为方志通例。',
+        '方志例分门类，举凡建置、疆域、山川、食货、学校、人物、艺文诸端，皆在纪述之列。',
+        '志书纪事以地为主，自建置、疆域、山川、水利，及于赋役、职官、选举、人物、艺文，例有专篇。',
+    ],
+    'relic': [
+        '文物图集一类，多以图版为主，附以文字说明，纪一地之遗存、形制与年代。',
+    ],
+    'religion': [
+        '宗教资料一类，多纪寺观沿革、教派源流与经籍，间附碑记。',
+    ],
+}
+
+
+def genre_sentence(pid, cat_id):
+    key = 'relic' if cat_id == 6 else ('religion' if cat_id == 8 else 'zhi')
+    pool = GENRE[key]
+    return pool[int(pid) % len(pool)]
+
+
+def bibliographic_note(meta, province='', cat_total=0, pid='0', cat_id=None):
     """只用著录字段写提要，不补任何史实。"""
     g = lambda k: clean_field(meta.get(k)).rstrip('。，,.')
     raw_name = (meta.get('书名') or '').strip()
@@ -247,6 +268,8 @@ def bibliographic_note(meta, province='', cat_total=0):
     if third:
         sents.append('，'.join(third) + '。')
 
+    sents.append(genre_sentence(pid, cat_id))
+
     tail = '影印本现编入本馆%s分册' % province if province else '影印本现编入本馆相应分册'
     if cat_total:
         tail += '（该分册收录%d部志书）' % cat_total
@@ -287,7 +310,8 @@ def main():
 
         if len(re.sub(r'\s', '', text)) < 60:
             note = bibliographic_note(
-                meta.get(pid, {}), prov.get(pid, ''), cat_total.get(cat_of.get(pid), 0)
+                meta.get(pid, {}), prov.get(pid, ''), cat_total.get(cat_of.get(pid), 0),
+                pid, cat_of.get(pid)
             )
             body = note.strip()
             html = ''.join(imgs) + ''.join('<p>%s</p>' % p for p in [body] if p)
@@ -309,6 +333,24 @@ def main():
         ps = build_paras(split_sents(polished))
         if ps and ps[-1][-1] not in '。！？':
             ps[-1] = ps[-1] + '。'
+        # 短稿补全：只补著录事实与分册归属，不补史实
+        if ps and len(''.join(ps)) < 100:
+            m = meta.get(pid, {})
+            extra = []
+            ver = clean_field(m.get('版本'))
+            pg = _unit_pages(clean_field(m.get('页码')))
+            if ver:
+                extra.append('版本为%s' % ver)
+            if pg:
+                extra.append(pg)
+            if extra:
+                ps.append('，'.join(extra) + '。')
+            pv = prov.get(pid, '')
+            cnt = cat_total.get(cat_of.get(pid), 0)
+            tail2 = '影印本编入本馆%s分册' % pv if pv else '影印本编入本馆相应分册'
+            if cnt:
+                tail2 += '（该分册收录%d部志书）' % cnt
+            ps.append(tail2 + '，可与同省其他志书一并检索。')
         html = ''.join(imgs) + ''.join('<p>%s</p>' % p for p in ps)
         out[pid] = {'html': html, 'paras': ps, 'src': 'polish', 'ratio': round(ratio, 4)}
         stat['polish'] += 1
