@@ -297,14 +297,79 @@
 
   /* ---------- 导航当前栏目若被挤出可视区，横向滚到中间 ---------- */
   function initRegionBar() {
-    [].forEach.call(document.querySelectorAll('.regionBar'), function (bar) {
-      var cur = bar.querySelector('a.cur');
-      if (!cur) return;
-      var b = cur.getBoundingClientRect();
-      var w = bar.getBoundingClientRect();
-      if (b.left < w.left || b.right > w.right) {
-        bar.scrollLeft += (b.left - w.left) - (w.width - b.width) / 2;
+    [].forEach.call(document.querySelectorAll('[data-region]'), function (wrap) {
+      var bar = wrap.querySelector('.regionBar');
+      if (!bar) return;
+      var prev = wrap.querySelector('.rbPrev');
+      var next = wrap.querySelector('.rbNext');
+
+      function maxScroll() {
+        return Math.max(0, bar.scrollWidth - bar.clientWidth);
       }
+      function sync() {
+        var max = maxScroll();
+        wrap.classList.toggle('isOverflow', max > 4);
+        wrap.classList.toggle('atStart', bar.scrollLeft <= 2);
+        wrap.classList.toggle('atEnd', bar.scrollLeft >= max - 2);
+      }
+      function step(dir) {
+        bar.scrollBy({ left: dir * Math.max(240, bar.clientWidth * 0.7), behavior: 'smooth' });
+      }
+      if (prev) prev.addEventListener('click', function () { step(-1); });
+      if (next) next.addEventListener('click', function () { step(1); });
+
+      // 鼠标/触控板拖拽：按住左右拖动胶囊条
+      var down = false, startX = 0, startLeft = 0, dragged = false, pid = null;
+      bar.addEventListener('pointerdown', function (e) {
+        if (e.pointerType === 'touch') return;           // 触屏交给原生横向滑动
+        if (e.button !== 0) return;
+        down = true;
+        dragged = false;
+        startX = e.clientX;
+        startLeft = bar.scrollLeft;
+        pid = e.pointerId;
+      });
+      bar.addEventListener('pointermove', function (e) {
+        if (!down) return;
+        var dx = e.clientX - startX;
+        if (Math.abs(dx) > 4 && !dragged) { dragged = true; bar.classList.add('isDragging'); }
+        bar.scrollLeft = startLeft - dx;
+      });
+      function stopDrag() {
+        if (!down) return;
+        down = false;
+        bar.classList.remove('isDragging');
+        if (pid !== null) { try { bar.releasePointerCapture(pid); } catch (err) {} pid = null; }
+      }
+      bar.addEventListener('pointerup', stopDrag);
+      bar.addEventListener('pointercancel', stopDrag);
+      bar.addEventListener('pointerleave', stopDrag);
+      // 拖拽结束时抑制一次点击，避免误跳转
+      bar.addEventListener('click', function (e) {
+        if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; }
+      }, true);
+
+      // 滚轮横移：竖向滚轮在可继续横移时转为横向，到头则放行页面滚动
+      bar.addEventListener('wheel', function (e) {
+        if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+        var before = bar.scrollLeft;
+        bar.scrollLeft = before + e.deltaY;
+        if (bar.scrollLeft !== before) e.preventDefault();
+      }, { passive: false });
+
+      bar.addEventListener('scroll', sync, { passive: true });
+      window.addEventListener('resize', sync);
+
+      // 当前选中省份滚到可视区中间
+      var cur = bar.querySelector('a.cur');
+      if (cur) {
+        var b = cur.getBoundingClientRect();
+        var w = bar.getBoundingClientRect();
+        if (b.left < w.left || b.right > w.right) {
+          bar.scrollLeft += (b.left - w.left) - (w.width - b.width) / 2;
+        }
+      }
+      sync();
     });
   }
 

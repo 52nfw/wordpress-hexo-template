@@ -9,12 +9,20 @@ layout: layout
     <span class="pc">影印本 · PDF 电子版 · 按地域归档</span>
   </div>
 
-  <nav class="regionBar" aria-label="按地域浏览">
+  <div class="regionWrap" data-region>
+    <button class="rbNav rbPrev" type="button" aria-label="向前浏览地域">
+      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <nav class="regionBar" aria-label="按地域浏览">
     <a href="<%- url_for('/product_category/') %>" class="<%= page.currentCategory ? '' : 'cur' %>">全部</a>
     <% page.geoCategories.forEach(function(c){ %>
     <a href="<%- url_for('/product_category/' + c.id + '/') %>" class="<%= page.currentCategory === c.id ? 'cur' : '' %>"><%= c.name %><em><%= c.total %></em></a>
     <% }); %>
-  </nav>
+    </nav>
+    <button class="rbNav rbNext" type="button" aria-label="向后浏览地域">
+      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
 
   <%- partial('_partial/list_toolbar') %>
 

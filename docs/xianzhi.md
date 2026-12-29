@@ -581,3 +581,27 @@ python3 tools/import_covers.py --src ~/covers
 | `sitemap-lists.xml` 条数 | 1,159 → 42 |
 | 各分片条数 | books 5,000 / 5,000 / 514，articles 1,604，lists 42（合计 12,160） |
 | 站内链接 | 分页仍有 pager 链接，`follow` 保留爬取通路，权重回流第 1 页 |
+
+### 4.19 地域胶囊条桌面端可达性（左右按钮 / 拖拽 / 滚轮横移）
+
+**问题**：`.regionBar` 只靠 `overflow-x:auto` 横滑，触屏可滑，**鼠标用户没有拖拽也没有可点的箭头**，右侧省份（如末位「新疆 79」）被裁掉、点不到。1200 定宽下列表首屏只露出到「山东」。
+
+**做法**（`product_list.ejs` + `style.css` + `site.js:initRegionBar`）：
+
+- 模板：`.regionWrap[data-region]` 包住 `.regionBar`，前后各加一个 `.rbNav` 圆形按钮，内联 SVG 箭头。
+- 默认 `.rbNav` 不显示；仅当 `scrollWidth > clientWidth` 时容器加 `.isOverflow` 才出现；`atStart`/`atEnd` 时对应按钮降到 28% 透明度并 `pointer-events:none`。
+- 交互三路：按钮每点前进约 70% 可视宽度；鼠标按住可拖拽（`pointerdown/move/up`，位移 >4px 才进入拖拽态并抑制随后的 click，避免误跳转）；竖向滚轮在条内可继续横移时转成横向，到头则放行页面滚动。
+- 移动端（`max-width:720`）强制隐藏按钮，保留原生触屏滑动；当前选中省份仍自动滚到可视区中间。
+
+**踩坑记录**：① 按钮最初用 `position:absolute` 叠在条上（`right:-8px`），被子元素（带 `mask-image` 形成层叠上下文）遮住，Playwright 点击被 anchor 拦截 → 改为 flex 常规流布局；② 拖拽类 `.isDragging` 最初在 `pointerdown` 就加，配合 CSS `.isDragging a{pointer-events:none}`，导致**所有胶囊都点不动**（按下瞬间链接失活，click 落到容器）→ 改为位移超过阈值才加类，并删掉该 CSS 规则，改由 JS 在捕获阶段抑制一次 click。
+
+**验证（Playwright，chromium，本地 4111）**：
+
+| 用例 | 结果 |
+| --- | --- |
+| 1440/1080/900 宽 | 均 `isOverflow`，左右按钮出现 |
+| 点右箭头 | scrollLeft 0 → 795 |
+| 鼠标从右向左拖 300px | scrollLeft 30，URL 未跳转（拖拽抑制生效） |
+| 条内竖向滚轮 320 | scrollLeft 0 → 160，页面未滚动 |
+| 连点到末尾 | `atEnd`，最后一项「新疆 79」可见，点击导航到 `/product_category/39/` |
+| 390 宽移动端 | 按钮隐藏，原生横滑保留 |

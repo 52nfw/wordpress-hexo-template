@@ -732,7 +732,35 @@ body.drawerOpen { overflow: hidden; }
 .listTop .pc { font-size: 12.5px; color: var(--mute); padding-bottom: 4px; }
 .listTop .pt em { font-size: 13px; color: var(--seal); font-weight: 400; margin-left: 8px; letter-spacing: .04em; }
 
-/* 地域横滑胶囊 */
+/* 地域横滑胶囊（桌面端：左右按钮 + 鼠标拖拽 + 滚轮横移） */
+.regionWrap { display: flex; align-items: center; gap: 4px; }
+.regionBar { flex: 1 1 auto; min-width: 0; }
+.rbNav {
+  display: none;
+  position: static;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--rule-2);
+  background: var(--raise);
+  color: var(--ink-3);
+  z-index: 2;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 1px 5px rgba(28, 34, 29, .10);
+  transition: opacity .15s, color .15s, border-color .15s;
+}
+.regionWrap.isOverflow .rbNav { display: flex; }
+.rbPrev { margin-left: -2px; }
+.rbNext { margin-right: -2px; }
+.rbNav:hover { color: var(--ink); border-color: var(--ink-3); }
+.regionWrap.atStart .rbPrev,
+.regionWrap.atEnd .rbNext { opacity: .28; pointer-events: none; }
+.regionBar.isDragging { cursor: grabbing; scroll-behavior: auto; }
+
 .regionBar {
   display: flex;
   gap: 8px;
@@ -1323,6 +1351,7 @@ img.isLoaded { background-image: none; animation: none; }
   .listTop .pt { font-size: 21px; }
   .listTop .pc { flex: 1 0 100%; padding-bottom: 0; font-size: 11.5px; }
   .listTop .pt em { font-size: 11.5px; margin-left: 6px; }
+  .rbNav { display: none !important; }
   .regionBar { padding: 10px 0 2px; gap: 6px; }
   .regionBar a { padding: 4px 11px; font-size: 12px; }
   .regionBar a em { font-size: 10px; }
