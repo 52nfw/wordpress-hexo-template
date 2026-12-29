@@ -583,6 +583,14 @@ hexo.extend.generator.register('xianzhi', function (locals) {
   });
   // 源站存在同一部书挂两个 id 的情况（实测 10 组），次要条目 canonical 指向首发并 noindex
   const dupProduct = new Map();
+  function introLen(pid) {
+    const it = (data.productIntro && data.productIntro[String(pid)]) || {};
+    return String(it.html || '').replace(/<[^>]+>/g, '').length;
+  }
+  function tierOf(pid) {
+    const n = introLen(pid);
+    return n >= 150 ? 1 : n >= 60 ? 2 : 3;   // 1 核心 2 常规 3 薄页
+  }
   (function findDupProducts() {
     const seen = new Map();
     products
@@ -618,6 +626,7 @@ hexo.extend.generator.register('xianzhi', function (locals) {
         meta_description: desc.slice(0, 150),
         canonical: dupProduct.has(p.id) ? absUrl(siteData, `/product/${dupProduct.get(p.id)}/`) : url,
         robots: dupProduct.has(p.id) ? 'noindex,follow' : undefined,
+        tier: tierOf(p.id),
         ogType: 'book',
         ogImage: absUrl(siteData, p.cover),
         jsonld: {
@@ -1009,13 +1018,25 @@ hexo.extend.generator.register('xianzhi', function (locals) {
   const CHUNK = 5000;
   const shardFiles = [];
 
-  for (let i = 0; i < bookPages.length; i += CHUNK) {
-    const part = bookPages.slice(i, i + CHUNK);
+  const coreBooks = bookPages.filter((r) => (r.data.tier || 2) <= 2);
+  const thinBooks = bookPages.filter((r) => (r.data.tier || 2) === 3);
+  for (let i = 0; i < coreBooks.length; i += CHUNK) {
+    const part = coreBooks.slice(i, i + CHUNK);
     const no = i / CHUNK + 1;
     const file = `sitemap-books-${no}.xml`;
     routes.push({
       path: file,
       data: urlset(part.map((r) => entry(docUrl(r), BUILD_DATE, '0.8', 'monthly')))
+    });
+    shardFiles.push({ file, lastmod: BUILD_DATE });
+  }
+  for (let i = 0; i < thinBooks.length; i += CHUNK) {
+    const part = thinBooks.slice(i, i + CHUNK);
+    const no = i / CHUNK + 1;
+    const file = `sitemap-thin-${no}.xml`;
+    routes.push({
+      path: file,
+      data: urlset(part.map((r) => entry(docUrl(r), BUILD_DATE, '0.35', 'yearly')))
     });
     shardFiles.push({ file, lastmod: BUILD_DATE });
   }
