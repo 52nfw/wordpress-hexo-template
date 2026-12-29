@@ -43,3 +43,16 @@
     </div>
   </div>
 </footer>
+<script>
+(function () {
+  // 图床偶发超时/4xx 时换回源站图，保证页面不出现破图
+  document.addEventListener('error', function (e) {
+    var t = e.target;
+    if (t && t.tagName === 'IMG' && t.dataset && t.dataset.fb && t.src !== t.dataset.fb) {
+      var fb = t.dataset.fb;
+      t.removeAttribute('data-fb');
+      t.src = fb;
+    }
+  }, true);
+})();
+</script>
