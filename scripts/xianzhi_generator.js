@@ -653,7 +653,13 @@ hexo.extend.generator.register('xianzhi', function (locals) {
           { name: p.disp || p.name }
         ],
         p: Object.assign({}, p, { meta: data.productMeta[String(p.id)] || p.meta }),
-        content: data.productIntro[String(p.id)] || data.productContent[String(p.id)] || null,
+        content: (function(){
+          var pc = data.productContent[String(p.id)];
+          var pi = data.productIntro[String(p.id)];
+          if (pc && pc.html && String(pc.html).trim()) return pc;   // 原站原文优先
+          if (pi && pi.html && String(pi.html).trim()) return pi;
+          return null;
+        })(),
         prevProduct: idx > 0 ? siblings[idx - 1] : null,
         nextProduct: idx >= 0 && idx < siblings.length - 1 ? siblings[idx + 1] : null,
         relatedLabel: cat.name === p.province ? `${p.province}其他志书` : `${cat.name}其他资料`,
