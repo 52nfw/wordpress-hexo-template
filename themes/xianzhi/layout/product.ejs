@@ -43,12 +43,7 @@ bodyClass: pageProduct
         <div class="bookText">
           <% if (page.content && page.content.html) { %>
           <div class="rawIntro"><%- page.content.html %></div>
-          <% if (page.content.len < 120) { %>
-          <div class="intro">
-            <% page.p.intro.forEach(function(t){ %><p><%= t %></p><% }); %>
-          </div>
-          <% } %>
-          <% } else { %>
+          <% } else if (page.p.intro && page.p.intro.length) { %>
           <div class="intro">
             <% page.p.intro.forEach(function(t){ %><p><%= t %></p><% }); %>
           </div>

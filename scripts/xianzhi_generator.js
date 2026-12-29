@@ -49,6 +49,7 @@ function readData(hexo) {
     articleCategories: read('article_categories.json'),
     pages: read('pages.json'),
     productContent: optional('product_content.json'),
+    productIntro: optional('product_intro.json'),
     productMeta: optional('product_meta.json')
   };
 
@@ -644,7 +645,7 @@ hexo.extend.generator.register('xianzhi', function (locals) {
           { name: p.disp || p.name }
         ],
         p: Object.assign({}, p, { meta: data.productMeta[String(p.id)] || p.meta }),
-        content: data.productContent[String(p.id)] || null,
+        content: data.productIntro[String(p.id)] || data.productContent[String(p.id)] || null,
         prevProduct: idx > 0 ? siblings[idx - 1] : null,
         nextProduct: idx >= 0 && idx < siblings.length - 1 ? siblings[idx + 1] : null,
         relatedLabel: cat.name === p.province ? `${p.province}其他志书` : `${cat.name}其他资料`,
