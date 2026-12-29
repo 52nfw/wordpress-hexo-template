@@ -32,7 +32,9 @@ WEAK = [
     r'付款', r'下单', r'拍下', r'介绍完毕', r'更多了解', r'重要载体', r'参考指南',
     r'广大青少年', r'海外游子', r'美好家乡', r'历史文明', r'阅读体验',
 ]
-DROP_LABEL = [r'^\s*书籍内容提要\s*[:：]\s*', r'^\s*内容提要\s*[:：]\s*', r'^\s*内容简介\s*[:：]\s*',
+DROP_LABEL = [r'^\s*无关键字\s*[:：]\s*', r'^\s*关键字\s*[:：]\s*', r'^\s*关键词\s*[:：]\s*',
+              r'^\s*主题词\s*[:：]\s*', r'^\s*出版机构\s*[:：]\s*', r'^\s*责任者\s*[:：]\s*',
+              r'^\s*书籍内容提要\s*[:：]\s*', r'^\s*内容提要\s*[:：]\s*', r'^\s*内容简介\s*[:：]\s*',
               r'^\s*简介\s*[:：]\s*', r'^\s*图书简介\s*[:：]\s*']
 
 # 书名+PDF 这类标题行（整句丢弃）
@@ -112,6 +114,9 @@ def is_junk(sent):
 
 
 def polish_text(s):
+    for _ in range(4):
+        s = re.sub(r'^\s*(出版机构|书籍内容提要|内容提要|内容简介|无关键字|关键字|关键词|责任者|主题词|版本|作者)\s*[:：]\s*', '', s)
+        s = re.sub(r'^\s*未知\s*', '', s)
     for pat in DROP_LABEL:
         s = re.sub(pat, '', s)
     for a, b in REWRITE:
@@ -123,6 +128,10 @@ def polish_text(s):
     mm = re.search(r'目录\s*[:：]', s)
     if mm and mm.start() > len(s) * 0.55:
         s = s[:mm.start()].rstrip('，,；; ')
+    s = re.sub(r'(关键字|关键词|主题词)\s*[:：].*$', '', s)
+    s = re.sub(r'\s*[|｜]\s*', '、', s)
+    s = re.sub(r'\[\s*(修|纂|辑|撰|注|编)\s*\]', r'\1', s)
+    s = s.replace('无关键字：', '')
     s = re.sub(r'(?<=[《》“”》])\s+(?=[\u4e00-\u9fa5])', '', s)
     s = re.sub(r'(?<=[\u4e00-\u9fa5])\s+(?=[《“])', '', s)
     return s.strip()
@@ -200,50 +209,117 @@ GENRE = {
         '方志例分门类，举凡建置、疆域、山川、食货、学校、人物、艺文诸端，皆在纪述之列。',
         '志书纪事以地为主，自建置、疆域、山川、水利，及于赋役、职官、选举、人物、艺文，例有专篇。',
     ],
+    'yearbook': [
+        '年鉴按年度编纂，分栏目纪一地一年之政事、经济、社会与文化，逐年成册。',
+    ],
+    'atlas': [
+        '图集以图版为主，附以文字说明，纪一地之地貌、政区或遗存。',
+    ],
+    'directory': [
+        '名录一类按行政区划或类别排次，逐条记载名称、方位与沿革。',
+    ],
     'relic': [
         '文物图集一类，多以图版为主，附以文字说明，纪一地之遗存、形制与年代。',
     ],
     'religion': [
         '宗教资料一类，多纪寺观沿革、教派源流与经籍，间附碑记。',
     ],
+    'other': [
+        '内容与体例一依原书，未作改写。',
+    ],
 }
 
 
-def genre_sentence(pid, cat_id):
-    key = 'relic' if cat_id == 6 else ('religion' if cat_id == 8 else 'zhi')
-    pool = GENRE[key]
+def classify_genre(name, cat_id):
+    if cat_id == 6:
+        return 'relic'
+    if cat_id == 8:
+        return 'religion'
+    if '年鉴' in name:
+        return 'yearbook'
+    if re.search(r'图集|地图集|图录|画册|照片集|影像集', name):
+        return 'atlas'
+    if re.search(r'志', name) and not re.search(r'杂志|志异|志怪', name):
+        return 'zhi'
+    if re.search(r'名录|人名录|同学录', name):
+        return 'directory'
+    return 'other'
+
+
+def genre_sentence(pid, genre):
+    pool = GENRE.get(genre) or GENRE['other']
     return pool[int(pid) % len(pool)]
+
+
+def fix_author(raw):
+    """「姓名[修]|姓名[纂]」一类转为「甲修，乙纂」。"""
+    raw = re.sub(r'\]\s*(?=[^\s|｜])', ']|', raw)
+    toks = [t for t in re.split(r'[|｜]', raw) if t.strip()]
+    groups, order = {}, []
+    for t in toks:
+        t = t.strip()
+        m = re.search(r'\[\s*([^\]\s]{1,3})\s*\]\s*$', t)
+        role = ''
+        if m:
+            role = m.group(1)
+            t = t[:m.start()].strip()
+        if role not in groups:
+            groups[role] = []
+            order.append(role)
+        groups[role].append(t)
+    return '，'.join('、'.join(groups[k]) + k for k in order)
 
 
 def bibliographic_note(meta, province='', cat_total=0, pid='0', cat_id=None):
     """只用著录字段写提要，不补任何史实。"""
     g = lambda k: clean_field(meta.get(k)).rstrip('。，,.')
     raw_name = (meta.get('书名') or '').strip()
+    alias = ''
+    if '|' in raw_name or '｜' in raw_name:
+        parts = re.split(r'[|｜]', raw_name)
+        raw_name = parts[0].strip()
+        rest = '，'.join(x.strip() for x in parts[1:] if x.strip())
+        rest = re.sub(r'^原名\s*[:：]\s*', '', rest)
+        if rest:
+            alias = rest
     name = re.sub(r'\s*[（(]?\s*(PDF|pdf|\.pdf|电子版|影印版|高清版)\s*[）)]?\s*', '', raw_name)
+    shu_in_name = ''
+    m_shu = re.search(r'[（(]\s*(?:共|全)\s*([0-9一二三四五六七八九十]+)\s*册\s*[）)]', name)
+    if m_shu:
+        shu_in_name = '全%s册' % m_shu.group(1)
+        name = name.replace(m_shu.group(0), '')
     name = re.sub(r'\s*整套\s*$', '', name).strip()
-    name = name.rstrip('.。·').strip()
+    name = re.sub(r'\s+', ' ', name).rstrip('.。·').strip()
     if not name:
         return ''
     sents = []
     lead = '《%s》' % name
     who = ''
     if g('作者'):
-        who = g('作者').replace(' ', '，')
-        if not re.search(r'[纂修编撰著辑]$', who):
-            who += '纂'
+        raw_who = fix_author(g('作者'))
+        if re.search(r'[A-Za-z]', raw_who):
+            who = raw_who                      # 外文作者照录，不缀「纂」
+        else:
+            who = re.sub(r'\s+', '、', raw_who)
+            if not re.search(r'[纂修编撰著辑]$', who):
+                who += '纂'
     elif g('编纂单位'):
         who = g('编纂单位') + '编'
     elif g('编纂人员'):
         who = g('编纂人员') + '编'
+    if alias:
+        lead += '（原名《%s》）' % alias
     if who:
         lead += '，' + who
     if g('卷数'):
         lead += '，' + g('卷数')
     if g('册数'):
         lead += '，' + g('册数')
+    elif shu_in_name:
+        lead += '，' + shu_in_name
     sents.append(lead + '。')
     if not who and not g('卷数') and not g('册数') and not g('版本') and not g('出版'):
-        sents[0] = '《%s》为原书影印本。' % name
+        sents[0] = '《%s》%s为原书影印本。' % (name, ('（%s）' % shu_in_name) if shu_in_name else '')
 
     second = []
     if g('版本'):
@@ -268,12 +344,13 @@ def bibliographic_note(meta, province='', cat_total=0, pid='0', cat_id=None):
     if third:
         sents.append('，'.join(third) + '。')
 
-    sents.append(genre_sentence(pid, cat_id))
+    sents.append(genre_sentence(pid, classify_genre(name, cat_id)))
 
     tail = '影印本现编入本馆%s分册' % province if province else '影印本现编入本馆相应分册'
     if cat_total:
-        tail += '（该分册收录%d部志书）' % cat_total
-    tail += '，可与同省其他志书一并检索'
+        tail += '（该分册收录%d部）' % cat_total
+    g2 = classify_genre(name, cat_id)
+    tail += ('，可与同省其他志书一并检索' if g2 in ('zhi', 'relic', 'religion') else '，可与同省其他文献一并检索')
     if len(sents) == 1 and re.fullmatch(r'《.*》为原书影印本。', sents[0]):
         return sents[0][:-1] + '，' + tail.replace('影印本现编入', '现编入') + '。'
     sents.append(tail + '。')
@@ -349,7 +426,7 @@ def main():
             cnt = cat_total.get(cat_of.get(pid), 0)
             tail2 = '影印本编入本馆%s分册' % pv if pv else '影印本编入本馆相应分册'
             if cnt:
-                tail2 += '（该分册收录%d部志书）' % cnt
+                tail2 += '（该分册收录%d部）' % cnt
             ps.append(tail2 + '，可与同省其他志书一并检索。')
         html = ''.join(imgs) + ''.join('<p>%s</p>' % p for p in ps)
         out[pid] = {'html': html, 'paras': ps, 'src': 'polish', 'ratio': round(ratio, 4)}
