@@ -379,11 +379,10 @@ function listRoutes({ items, base, layout, buildData }) {
   const routes = [];
   for (let n = 1; n <= pages; n++) {
     const slice = items.slice((n - 1) * PAGE_SIZE, n * PAGE_SIZE);
-    routes.push({
-      path: routePath(base, n),
-      layout,
-      data: buildData(slice, makePager(items.length, n, base), n, pages)
-    });
+    const data = buildData(slice, makePager(items.length, n, base), n, pages);
+    // 分页目录页（第 2 页起）无独有内容：不进 sitemap、noindex follow，权重归第 1 页
+    if (n > 1) data.robots = data.robots || 'noindex,follow';
+    routes.push({ path: routePath(base, n), layout, data });
   }
   return routes;
 }

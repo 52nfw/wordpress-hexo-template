@@ -565,3 +565,19 @@ python3 tools/import_covers.py --src ~/covers
 **结果**：介绍字数中位数 96 → 137 字；提要 6,258 部中位 126 字、最小 97 字；不足 100 字的 984 部（多为源站仅存书名且著录仅格式的书目）。全站扫描 PDF/电子版/客服/微信/网盘等残留仍为 0 页。
 
 **未采用的做法**：用第三方志书站（gujixiazai 等，robots 允许抓取，4,544 篇）的提要批量替换。原因：其提要本身多为二次转抄，整段搬运有版权与原创性风险，且与本站 10,525 部标题难以稳定对齐；如需做，建议只对指定省份/专题的书目逐部核对后撰写。
+
+### 4.18 分页目录页治理：第 2 页起 noindex 并退出 sitemap
+
+**问题（实测计数）**：全站目录分页 526 页（`/product_category/page/N/`）、省分册分页 510 页（`/{cid}/page/N/`）、资讯分页 81 页，合计 1,117 个页面，每页仅 20 条卡片，无独有内容，却都进了 `sitemap-lists.xml`，与详情页争「XX县志PDF下载」周边词，摊薄整站质量。
+
+**做法**：`listRoutes()` 内对 `n > 1` 的分页路由统一注入 `robots: 'noindex,follow'`；sitemap 生成侧既有过滤规则（`robots` 以 `noindex` 开头不进 sitemap）自动生效。第 1 页保持 `index,follow`，作为该类目的唯一入口承接泛词。
+
+**验证（构建产物）**：
+
+| 项 | 结果 |
+| --- | --- |
+| `/product_category/page/2/`、`/10/page/5/`、`/article_category/page/2/` | `noindex,follow` |
+| `/product_category/`、`/10/`、`/article_category/` 第 1 页 | `index,follow` |
+| `sitemap-lists.xml` 条数 | 1,159 → 42 |
+| 各分片条数 | books 5,000 / 5,000 / 514，articles 1,604，lists 42（合计 12,160） |
+| 站内链接 | 分页仍有 pager 链接，`follow` 保留爬取通路，权重回流第 1 页 |
