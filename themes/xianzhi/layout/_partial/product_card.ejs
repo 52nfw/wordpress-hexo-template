@@ -1,7 +1,7 @@
 <% page.items.forEach(function(p, i){ %>
 <dl data-price="<%= p.price %>" data-size="<%= (p.summary || '').replace(/[^0-9.]/g, '') %>">
   <dt>
-    <a href="<%- url_for('/product/' + p.id + '/') %>" title="<%= p.title %>"><img src="<%- url_for(p.thumb || p.cover) %>"<% if (p.thumbCdn) { %> data-fallback="<%= p.thumbCdn %>"<% } %><% if (p.coverOrigin) { %> data-origin="<%= p.coverOrigin %>"<% } %> alt="<%= p.disp || p.name %>PDF下载" loading="<%= i < 4 ? 'eager' : 'lazy' %>" decoding="async"<% if (i === 0) { %> fetchpriority="high"<% } %>></a>
+    <a href="<%- url_for('/product/' + p.id + '/') %>" title="<%= p.title %>"><img src="<%- url_for(p.thumb || p.cover) %>"<% if (p.thumbCdn) { %> data-fallback="<%= p.thumbCdn %>"<% } %> alt="<%= p.disp || p.name %>PDF下载" loading="<%= i < 4 ? 'eager' : 'lazy' %>" decoding="async"<% if (i === 0) { %> fetchpriority="high"<% } %>></a>
   </dt>
   <dd>
     <p class="name"><a href="<%- url_for('/product/' + p.id + '/') %>"><%= p.disp || p.name %></a></p>

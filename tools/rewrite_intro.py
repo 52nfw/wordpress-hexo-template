@@ -132,8 +132,8 @@ def main():
             uniq.append((cdn, src))
         shots = [c for c, _ in uniq]
         nm = names.get(pid, '')
-        figs = ''.join('<figure class="shot"><img src="%s" data-fb="%s" alt="《%s》内页书影 %d" loading="lazy"></figure>'
-                       % (c, s2, nm, i + 1) for i, (c, s2) in enumerate(uniq))
+        figs = ''.join('<figure class="shot"><img src="%s" alt="《%s》内页书影 %d" loading="lazy"></figure>'
+                       % (c, nm, i + 1) for i, (c, s2) in enumerate(uniq))
         han = len(re.findall(r'[\u4e00-\u9fa5]', txt))
         out_html = (body if han >= 40 else '') + figs   # 文字在前，图在后
         C[pid] = {'html': out_html, 'imgs': shots, 'len': han, 'src_len': len(html)}

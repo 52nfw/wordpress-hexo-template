@@ -28,7 +28,6 @@
 <meta name="generator" content="Hexo">
 <link rel="preconnect" href="https://pic1.imgdb.cn" crossorigin>
 <link rel="preconnect" href="https://files.superbed.cn" crossorigin>
-<link rel="dns-prefetch" href="https://www.xianzhidaquan.com">
 <link rel="icon" href="<%- url_for('/images/logo.svg') %>" type="image/svg+xml">
 <link rel="stylesheet" href="<%- url_for('/css/style.css') %>?v=<%= config.asset_v %>">
 <% if (page.jsonld) { %><script type="application/ld+json"><%- JSON.stringify(page.jsonld) %></script><% } %>
@@ -41,7 +40,7 @@
   <%- partial('_partial/footer') %>
   <%- partial('_partial/onlineservice') %>
 </div>
-<script>document.addEventListener('error',function(e){var t=e.target;if(!t||t.tagName!=='IMG'||!t.dataset)return;var d=t.dataset;if(d.fallback){var f=d.fallback;t.removeAttribute('data-fallback');t.src=f;return;}if(d.origin&&t.src!==d.origin){var o=d.origin;t.removeAttribute('data-origin');t.src=o;}},true);</script>
+<script>document.addEventListener('error',function(e){var t=e.target;if(!t||t.tagName!=='IMG'||!t.dataset)return;var d=t.dataset;if(d.fallback){var f=d.fallback;t.removeAttribute('data-fallback');t.src=f;return;}},true);</script>
 <script src="<%- url_for('/js/site.js') %>?v=<%= config.asset_v %>"></script>
 </body>
 </html>

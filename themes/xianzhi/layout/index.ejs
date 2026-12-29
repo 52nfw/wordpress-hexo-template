@@ -30,7 +30,7 @@
         <div class="heroStack" aria-hidden="true">
           <% page.featured.slice(0, 3).forEach(function(item){ %>
           <figure>
-            <img src="<%- item.thumb %>" alt="<%= item.name %>" <% if (item.cdnThumb) { %> data-fallback="<%- item.cdnThumb %>"<% } %> data-origin="<%- item.originThumb || '' %>" loading="<%= item === page.featured[0] ? 'eager' : 'lazy' %>" decoding="async"<% if (item === page.featured[0]) { %> fetchpriority="high"<% } %>>
+            <img src="<%- item.thumb %>" alt="<%= item.name %>" <% if (item.cdnThumb) { %> data-fallback="<%- item.cdnThumb %>"<% } %> loading="<%= item === page.featured[0] ? 'eager' : 'lazy' %>" decoding="async"<% if (item === page.featured[0]) { %> fetchpriority="high"<% } %>>
           </figure>
           <% }); %>
         </div>
@@ -64,7 +64,7 @@
         <% page.featured.slice(0, 8).forEach(function(item){ %>
         <li>
           <a class="img" href="<%- item.url %>">
-            <img src="<%- item.thumb %>" alt="<%= item.name %>" <% if (item.cdnThumb) { %> data-fallback="<%- item.cdnThumb %>"<% } %> data-origin="<%- item.originThumb || '' %>" loading="lazy" decoding="async">
+            <img src="<%- item.thumb %>" alt="<%= item.name %>" <% if (item.cdnThumb) { %> data-fallback="<%- item.cdnThumb %>"<% } %> loading="lazy" decoding="async">
           </a>
           <span class="name"><a href="<%- item.url %>"><%= item.name %></a></span>
           <span class="price"><i class="cur">¥</i><%= item.priceText %></span>
@@ -99,7 +99,7 @@
           <div class="aboutCard">
             <div class="abTop">
               <% if (page.featured[0]) { %>
-              <a class="abPic" href="<%- url_for('/about/') %>"><img src="<%- page.featured[0].thumb %>" alt="馆藏影印本" <% if (page.featured[0].cdnThumb) { %> data-fallback="<%- page.featured[0].cdnThumb %>"<% } %> data-origin="<%- page.featured[0].originThumb || '' %>" loading="lazy" decoding="async"></a>
+              <a class="abPic" href="<%- url_for('/about/') %>"><img src="<%- page.featured[0].thumb %>" alt="馆藏影印本" <% if (page.featured[0].cdnThumb) { %> data-fallback="<%- page.featured[0].cdnThumb %>"<% } %> loading="lazy" decoding="async"></a>
               <% } %>
               <div>
                 <h3><%= page.siteData.name %></h3>

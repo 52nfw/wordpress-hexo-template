@@ -9,7 +9,7 @@ bodyClass: pageProduct
     <div class="bookCol">
       <div class="bookHead">
         <div class="bookCover">
-          <a href="<%- url_for(page.p.cover) %>" target="_blank" rel="noopener"><img id="coverImg" src="<%- url_for(page.p.cover) %>"<% if (page.p.coverCdn) { %> data-fallback="<%= page.p.coverCdn %>"<% } %><% if (page.p.coverOrigin) { %> data-origin="<%= page.p.coverOrigin %>"<% } %> alt="<%= page.p.name %>PDF下载" fetchpriority="high"></a>
+          <a href="<%- url_for(page.p.cover) %>" target="_blank" rel="noopener"><img id="coverImg" src="<%- url_for(page.p.cover) %>"<% if (page.p.coverCdn) { %> data-fallback="<%= page.p.coverCdn %>"<% } %> alt="<%= page.p.name %>PDF下载" fetchpriority="high"></a>
         </div>
         <div class="bookIntro">
           <p class="bookKicker"><span><%= page.p.province %></span><span>影印本</span><span><%= page.p.format %></span></p>
