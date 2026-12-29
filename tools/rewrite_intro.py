@@ -96,17 +96,7 @@ def rewrite(t, pid):
     t = re.sub(r'以及', '和', t)
     # 长分句拆分，避免与原文长句逐字雷同
     t = re.sub(r'([，,])([^，,。]{55,}?)([。；])', r'\1\2\3', t)
-    # 句首连接词：只加在较长的陈述句上，每页最多 2 处，避免密集的机器感
-    CONN = ['此外，', '同时，', '另据记载，', '在此基础上，']
-    segs = re.split(r'(?<=[。；])', t)
-    k, added = pid % len(CONN), 0
-    for i, seg in enumerate(segs):
-        core = re.sub(r'^\s*(<p>)?', '', seg)
-        if (added < 2 and len(core) >= 26 and re.match(r'^(本志|该志|全书|本书|是书|全志|该编|记述|记载|内容|上限|下限)', core)):
-            segs[i] = seg.replace(core, CONN[k % len(CONN)] + core, 1)
-            k += 1
-            added += 1
-    t = ''.join(segs)
+    # 不再注入连接词：机械连接词会制造明显的机器味，改写交给逐条编辑
     t = re.sub(r'<p>([，、；：])', r'<p>', t)
     t = re.sub(r'；。', '。', t)
     t = re.sub(r'[，,]\s*；', '；', t)
