@@ -97,13 +97,38 @@ function readData(hexo) {
   data.products.forEach((p) => {
     const m = (data.productMeta && data.productMeta[String(p.id)]) || null;
     if (!m) return;
-    let d = p.name || '';
-    ['卷数', '作者', '版本', '册数', '出版', '丛刊'].forEach((k) => {
-      const v = m[k];
-      if (v && v.length >= 2) d = d.split(v).join(' ');
-    });
-    d = d.replace(/\s+/g, ' ').replace(/[（(]\s*[)）]/g, '').trim();
-    d = d.replace(/\s+([（(])/g, '$1').replace(/^[，,、\s]+|[，,、\s]+$/g, '');
+    let d = String(p.name || '').replace(/\s+/g, ' ').trim();
+    // 作者前缀「某某 某某主编：书名」→ 只留书名
+    const colon = d.match(/^(.{2,40})[：:](.{2,})$/);
+    if (colon && /(主编|编著|编著|著|编|撰|点校|校注|译|整理|等)$/.test(colon[1].trim())) d = colon[2].trim();
+    // 只从尾部剔除著录成分：整段后缀匹配 + 卷数/册数/版本末段
+    const drops = ['卷数', '作者', '版本', '出版', '丛刊', '册数']
+      .map((k) => m[k])
+      .filter((v) => v && v.length >= 2)
+      .map((v) => String(v).replace(/\s+/g, ' ').trim());
+    const isEdition = (seg) =>
+      (/^(?:清|民国|光绪|宣统|乾隆|嘉庆|道光|咸丰|同治|康熙|雍正|正德|嘉靖|万历|天启|崇祯)/.test(seg) &&
+        /(刻本|抄本|稿本|铅印本|石印本|影印本|排印本|油印本|刊本|活字本|铅活字)$/.test(seg));
+    for (let guard = 0; guard < 8; guard += 1) {
+      let hit = false;
+      for (const v of drops) {
+        if (d.length > v.length && d.endsWith(' ' + v)) {
+          d = d.slice(0, d.length - v.length - 1).trim();
+          hit = true;
+          break;
+        }
+      }
+      if (hit) continue;
+      const seg = d.split(' ').pop();
+      if (!seg || seg === d) break;
+      const isRole = /(?:纂|修|辑|著|编|校注|点校|校|译|撰|整理|主编|督修|等纂|等编|等辑|等修|标点)$/.test(seg);
+      if (/^\d+卷/.test(seg) || /^全?\d+册$/.test(seg) || /^[（(](?:全)?\d+[、-]?\d*册[)）]$/.test(seg) || isEdition(seg) || (isRole && seg.length <= 12)) {
+        d = d.slice(0, d.length - seg.length).trim();
+        continue;
+      }
+      break;
+    }
+    d = d.replace(/^[，,、:：\s]+/, '').replace(/[（(]\s*[)）]/g, '');
     if (d.length >= 2) p.disp = d;
 
     // 卡片副行只要「地域 · 大小 · 格式」，版本/丛书等长字段留给详情页著录
