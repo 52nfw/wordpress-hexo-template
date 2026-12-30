@@ -28,7 +28,7 @@ def main():
         data = json.load(open(f, encoding='utf-8'))
         for k, text in data.items():
             k = str(k)
-            if k in done or k not in C:
+            if k not in C:
                 continue
             figs = ''.join(FIG.findall(C[k].get('html') or ''))
             text = text.strip()
